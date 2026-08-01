@@ -1,0 +1,1906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>DBSM Bengaluru – Hostel Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+/* ===== RESET ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:#eef2f7;color:#1e293b;min-height:100vh;display:flex;flex-direction:column}
+a{text-decoration:none;color:inherit}
+button{cursor:pointer;font-family:inherit;border:none;outline:none}
+input,select,textarea{font-family:inherit;outline:none}
+img{max-width:100%;display:block}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:#f1f5f9}
+::-webkit-scrollbar-thumb{background:#94a3b8;border-radius:3px}
+
+/* ===== VARIABLES ===== */
+:root{
+  --navy:#1a3a5c;--navy-dk:#0f2440;--navy-lt:#2d5a8e;--navy-xl:#0a1929;
+  --slate:#64748b;--slate-lt:#94a3b8;--slate-xlt:#cbd5e1;
+  --boys:#1e40af;--boys-lt:#dbeafe;--boys-bd:#93c5fd;
+  --girls:#9d174d;--girls-lt:#fce7f3;--girls-bd:#f9a8d4;
+  --green:#10b981;--green-dk:#059669;
+  --accent:#3b82f6;--accent-dk:#2563eb;
+  --danger:#ef4444;--warning:#f59e0b;--purple:#7c3aed;
+  --gold:#f59e0b;--orange:#ea580c;
+  --white:#fff;--bg:#eef2f7;
+  --sh:0 1px 3px rgba(0,0,0,.1),0 1px 2px rgba(0,0,0,.06);
+  --sh-md:0 4px 12px rgba(0,0,0,.08);
+  --sh-lg:0 10px 25px rgba(0,0,0,.12);
+  --sh-xl:0 20px 40px rgba(0,0,0,.15);
+  --r:10px;--r-lg:16px;--r-sm:6px;--r-xs:4px;
+  --tr:all .22s ease;
+}
+/* ===== LAYOUT ===== */
+#app{display:flex;flex-direction:column;min-height:100vh}
+.main-content{flex:1;padding-bottom:3rem}
+.container{max-width:1200px;margin:0 auto;padding:0 1.5rem}
+.page-pad{padding:1.5rem 0}
+
+/* ===== HEADER ===== */
+.site-header{background:linear-gradient(135deg,var(--navy-xl) 0%,var(--navy-dk) 30%,var(--navy) 65%,var(--navy-lt) 100%);
+  color:#fff;position:relative;overflow:hidden}
+.hdr-pattern{position:absolute;inset:0;opacity:.04;
+  background-image:repeating-linear-gradient(45deg,#fff 0,#fff 1px,transparent 0,transparent 50%);
+  background-size:20px 20px;pointer-events:none}
+.hdr-glow{position:absolute;width:300px;height:300px;border-radius:50%;
+  background:radial-gradient(circle,rgba(59,130,246,.15) 0%,transparent 70%);
+  right:-80px;top:-80px;pointer-events:none}
+.header-inner{display:grid;grid-template-columns:100px 1fr 100px;align-items:center;
+  gap:1rem;padding:1.1rem 2rem;position:relative;z-index:1;min-height:95px}
+.hdr-logo{display:flex;flex-direction:column;align-items:center;gap:5px}
+.hdr-logo-ring{width:72px;height:72px;border-radius:50%;
+  background:rgba(255,255,255,.12);border:2.5px solid rgba(255,255,255,.3);
+  display:flex;align-items:center;justify-content:center;
+  backdrop-filter:blur(8px);box-shadow:0 4px 20px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.1)}
+.hdr-logo-ring .logo-txt{font-family:'Poppins',sans-serif;font-weight:800;color:#fff;
+  text-align:center;line-height:1.15;font-size:.95rem;letter-spacing:.5px}
+.hdr-logo-ring .logo-txt span{display:block;font-size:.7rem;font-weight:600;
+  color:rgba(255,255,255,.7);letter-spacing:1px;margin-top:1px}
+.hdr-logo-lbl{font-size:.55rem;font-weight:700;text-transform:uppercase;
+  letter-spacing:1.5px;color:rgba(255,255,255,.6);text-align:center}
+.hdr-center{text-align:center}
+.hdr-eyebrow{font-size:.65rem;font-weight:700;text-transform:uppercase;
+  letter-spacing:3px;color:rgba(255,255,255,.6);margin-bottom:.25rem}
+.hdr-title{font-family:'Poppins',sans-serif;font-size:1.7rem;font-weight:800;
+  color:#fff;line-height:1.1;letter-spacing:.3px;text-shadow:0 2px 8px rgba(0,0,0,.3)}
+.hdr-title span{color:#fbbf24}
+.hdr-sub{font-size:.82rem;color:rgba(255,255,255,.8);margin-top:.3rem;font-weight:400;
+  letter-spacing:.3px}
+.hdr-stripe{display:flex;height:4px}
+.hdr-stripe span{flex:1}
+.hdr-stripe span:nth-child(1){background:#f59e0b}
+.hdr-stripe span:nth-child(2){background:#10b981}
+.hdr-stripe span:nth-child(3){background:#3b82f6}
+.hdr-stripe span:nth-child(4){background:#ec4899}
+.hdr-stripe span:nth-child(5){background:#8b5cf6}
+
+/* ===== NAVBAR ===== */
+.navbar{background:var(--navy-dk);position:sticky;top:0;z-index:1000;
+  box-shadow:0 2px 12px rgba(0,0,0,.4);border-bottom:1px solid rgba(255,255,255,.06)}
+.nav-inner{max-width:1200px;margin:0 auto;padding:0 1.5rem;
+  display:flex;align-items:center;min-height:48px;gap:.25rem;justify-content:flex-end}
+.nav-brand{font-family:'Poppins',sans-serif;font-size:.82rem;font-weight:800;
+  color:rgba(255,255,255,.5);letter-spacing:1px;text-transform:uppercase;
+  padding-right:.8rem;border-right:1px solid rgba(255,255,255,.12);margin-right:auto;white-space:nowrap}
+.nav-links{display:flex;align-items:center;gap:.1rem;list-style:none;flex:none;flex-wrap:nowrap}
+.nav-link{display:inline-flex;align-items:center;gap:.3rem;padding:.42rem .75rem;
+  border-radius:var(--r-sm);color:rgba(255,255,255,.75);font-size:.8rem;font-weight:500;
+  transition:var(--tr);white-space:nowrap;cursor:pointer;position:relative}
+.nav-link::after{content:'';position:absolute;bottom:0;left:50%;right:50%;
+  height:2px;background:#fbbf24;border-radius:1px;transition:var(--tr)}
+.nav-link:hover{color:#fff;background:rgba(255,255,255,.1)}
+.nav-link:hover::after,.nav-link.active::after{left:8px;right:8px}
+.nav-link.active{color:#fff;background:rgba(255,255,255,.12)}
+.nav-link.admin-link{color:#86efac}
+.nav-link.admin-link:hover,.nav-link.admin-link.active{background:rgba(134,239,172,.12);color:#86efac}
+.nav-link.admin-link::after{background:#86efac}
+.nav-sep{width:1px;height:18px;background:rgba(255,255,255,.15);margin:0 .3rem;flex-shrink:0}
+.nav-user-pill{display:inline-flex;align-items:center;gap:.3rem;padding:.3rem .75rem;
+  background:rgba(255,255,255,.1);border-radius:20px;color:rgba(255,255,255,.9);
+  font-size:.76rem;font-weight:600;white-space:nowrap;border:1px solid rgba(255,255,255,.12)}
+.btn-nav-login{display:inline-flex;align-items:center;gap:.3rem;padding:.35rem .85rem;
+  border-radius:20px;background:linear-gradient(135deg,rgba(59,130,246,.3),rgba(37,99,235,.3));
+  color:#93c5fd;border:1px solid rgba(59,130,246,.4);font-size:.78rem;font-weight:600;
+  cursor:pointer;transition:var(--tr);white-space:nowrap}
+.btn-nav-login:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-nav-logout{display:inline-flex;align-items:center;gap:.3rem;padding:.35rem .85rem;
+  border-radius:20px;background:rgba(239,68,68,.12);color:#fca5a5;
+  border:1px solid rgba(239,68,68,.25);font-size:.78rem;font-weight:600;
+  cursor:pointer;transition:var(--tr);white-space:nowrap}
+.btn-nav-logout:hover{background:var(--danger);color:#fff;border-color:var(--danger)}
+.hamburger{display:none;flex-direction:column;justify-content:center;gap:4px;
+  width:34px;height:34px;padding:5px;background:rgba(255,255,255,.08);
+  border-radius:var(--r-sm);cursor:pointer;margin-left:auto;flex-shrink:0}
+.hamburger span{display:block;width:100%;height:2px;background:rgba(255,255,255,.85);
+  border-radius:1px;transition:var(--tr)}
+.hamburger.open span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+.hamburger.open span:nth-child(2){opacity:0}
+.hamburger.open span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+</style>
+<style>
+/* ===== BUTTONS ===== */
+.btn{display:inline-flex;align-items:center;gap:.38rem;padding:.52rem 1.15rem;
+  border-radius:var(--r-sm);font-size:.855rem;font-weight:600;transition:var(--tr);
+  cursor:pointer;white-space:nowrap;line-height:1.3}
+.btn:disabled{opacity:.55;cursor:not-allowed;pointer-events:none}
+.btn-primary{background:var(--navy);color:#fff}.btn-primary:hover{background:var(--navy-dk);transform:translateY(-1px)}
+.btn-secondary{background:#e2e8f0;color:var(--navy)}.btn-secondary:hover{background:#cbd5e1}
+.btn-danger{background:var(--danger);color:#fff}.btn-danger:hover{background:#dc2626;transform:translateY(-1px)}
+.btn-warning{background:var(--warning);color:#fff}.btn-warning:hover{background:#d97706}
+.btn-success{background:var(--green);color:#fff}.btn-success:hover{background:var(--green-dk)}
+.btn-boys{background:var(--boys);color:#fff}.btn-boys:hover{background:#1e3a8a;transform:translateY(-1px)}
+.btn-girls{background:var(--girls);color:#fff}.btn-girls:hover{background:#831843;transform:translateY(-1px)}
+.btn-generate{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;
+  box-shadow:0 3px 12px rgba(245,158,11,.35);animation:glow 2.5s ease-in-out infinite}
+.btn-generate:hover{background:linear-gradient(135deg,#d97706,#b45309);transform:translateY(-2px);box-shadow:0 6px 20px rgba(245,158,11,.5)}
+@keyframes glow{0%,100%{box-shadow:0 3px 12px rgba(245,158,11,.35)}50%{box-shadow:0 3px 20px rgba(245,158,11,.6)}}
+.btn-pdf{background:linear-gradient(135deg,#dc2626,#b91c1c);color:#fff}.btn-pdf:hover{background:linear-gradient(135deg,#b91c1c,#991b1b);transform:translateY(-1px)}
+.btn-excel{background:linear-gradient(135deg,#16a34a,#15803d);color:#fff}.btn-excel:hover{background:linear-gradient(135deg,#15803d,#14532d);transform:translateY(-1px)}
+.btn-sm{padding:.28rem .65rem;font-size:.76rem}
+.btn-edit{background:#eff6ff;color:var(--boys);border:1.5px solid var(--boys-bd)}.btn-edit:hover{background:var(--boys);color:#fff;border-color:var(--boys)}
+.btn-del{background:#fef2f2;color:var(--danger);border:1.5px solid #fecaca}.btn-del:hover{background:var(--danger);color:#fff;border-color:var(--danger)}
+.btn-back{display:inline-flex;align-items:center;gap:.4rem;padding:.38rem .85rem;
+  border-radius:20px;background:#fff;border:1.5px solid #e2e8f0;color:var(--navy);
+  font-size:.8rem;font-weight:600;cursor:pointer;transition:var(--tr);box-shadow:var(--sh)}
+.btn-back:hover{background:var(--navy);color:#fff;border-color:var(--navy);transform:translateX(-2px)}
+.spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;
+  border-radius:50%;animation:spin .6s linear infinite;display:inline-block;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ===== FORMS ===== */
+.form-group{margin-bottom:1.1rem}
+.form-label{display:block;font-size:.75rem;font-weight:700;color:var(--navy);
+  margin-bottom:.38rem;text-transform:uppercase;letter-spacing:.6px}
+.form-input{width:100%;padding:.6rem .9rem;border:1.5px solid #e2e8f0;border-radius:var(--r-sm);
+  font-size:.9rem;background:#fff;color:#1e293b;transition:var(--tr)}
+.form-input:focus{border-color:var(--navy-lt);box-shadow:0 0 0 3px rgba(45,90,142,.1)}
+.form-input::placeholder{color:#94a3b8}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.form-hint{font-size:.73rem;color:var(--slate);margin-top:.3rem}
+.input-wrap{position:relative}
+.input-icon{position:absolute;left:.75rem;top:50%;transform:translateY(-50%);font-size:.9rem;pointer-events:none;z-index:1}
+.input-wrap .form-input{padding-left:2.2rem}
+.toggle-pass{position:absolute;right:.6rem;top:50%;transform:translateY(-50%);
+  background:none;border:none;cursor:pointer;font-size:.85rem;color:var(--slate)}
+.radio-group{display:flex;gap:.6rem;flex-wrap:wrap}
+.radio-opt{display:flex;align-items:center;gap:.4rem;padding:.48rem 1rem;border:1.5px solid #e2e8f0;
+  border-radius:var(--r-sm);cursor:pointer;transition:var(--tr);font-size:.875rem;font-weight:500;user-select:none}
+.radio-opt input[type=radio]{display:none}
+.radio-opt.sel-boys{border-color:var(--boys);background:var(--boys-lt);color:var(--boys)}
+.radio-opt.sel-girls{border-color:var(--girls);background:var(--girls-lt);color:var(--girls)}
+.radio-opt:hover{border-color:var(--navy-lt)}
+
+/* ===== MODAL ===== */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:2000;
+  display:flex;align-items:center;justify-content:center;padding:1rem;animation:fadeIn .15s ease}
+.modal-box{background:#fff;border-radius:var(--r-lg);width:100%;box-shadow:var(--sh-xl);
+  animation:slideUp .2s ease;max-height:90vh;display:flex;flex-direction:column;overflow:hidden}
+.modal-sm{max-width:440px}.modal-md{max-width:600px}.modal-lg{max-width:820px}
+.modal-head{display:flex;align-items:center;justify-content:space-between;
+  padding:1.1rem 1.5rem;border-bottom:2px solid #f1f5f9;flex-shrink:0;
+  background:linear-gradient(135deg,var(--navy-dk),var(--navy))}
+.modal-title{font-size:1rem;font-weight:700;color:#fff}
+.modal-close-btn{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.15);
+  border:none;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  color:#fff;transition:var(--tr)}
+.modal-close-btn:hover{background:rgba(255,255,255,.25)}
+.modal-body{padding:1.5rem;overflow-y:auto;flex:1}
+.modal-footer{display:flex;gap:.75rem;justify-content:flex-end;padding:.9rem 1.5rem;
+  border-top:1px solid #f1f5f9;flex-shrink:0;background:#fafbfc}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* ===== NOTIFICATION ===== */
+.notif-bar{position:fixed;top:70px;right:1.25rem;z-index:3000;display:flex;align-items:center;
+  gap:.65rem;padding:.7rem 1.1rem;border-radius:var(--r);box-shadow:var(--sh-lg);
+  max-width:380px;animation:slideInR .3s ease;font-size:.85rem;font-weight:500;min-width:250px}
+@keyframes slideInR{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
+.notif-success{background:#f0fdf4;border:1.5px solid #86efac;color:#15803d}
+.notif-error{background:#fef2f2;border:1.5px solid #fca5a5;color:#dc2626}
+.notif-warning{background:#fffbeb;border:1.5px solid #fde68a;color:#d97706}
+.notif-info{background:#eff6ff;border:1.5px solid #93c5fd;color:#1d4ed8}
+.notif-x{margin-left:auto;background:none;border:none;cursor:pointer;font-size:1.1rem;line-height:1;opacity:.7}
+.notif-x:hover{opacity:1}
+
+/* ===== ALERTS ===== */
+.alert{padding:.7rem 1rem;border-radius:var(--r-sm);font-size:.86rem;margin-bottom:.9rem;display:flex;align-items:flex-start;gap:.5rem}
+.alert-error{background:#fef2f2;border:1px solid #fecaca;color:#dc2626}
+.alert-success{background:#f0fdf4;border:1px solid #86efac;color:#15803d}
+.confirm-msg{font-size:.9rem;color:#475569;line-height:1.65;margin-bottom:1.25rem}
+
+/* ===== BREADCRUMB / BACK BAR ===== */
+.back-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  gap:.5rem;padding:1.1rem 0 .6rem;margin-bottom:.5rem}
+.breadcrumb{display:flex;align-items:center;gap:.3rem;font-size:.77rem;color:var(--slate)}
+.breadcrumb span[data-page]{cursor:pointer;color:var(--accent);transition:var(--tr)}
+.breadcrumb span[data-page]:hover{color:var(--navy);text-decoration:underline}
+.bc-sep{color:#cbd5e1}.bc-cur{color:var(--navy);font-weight:600}
+
+/* ===== PAGE HERO ===== */
+.hero-section{background:linear-gradient(135deg,var(--navy-xl) 0%,var(--navy-dk) 35%,var(--boys) 80%,var(--navy-lt) 100%);
+  color:#fff;padding:3.5rem 1.5rem;position:relative;overflow:hidden;text-align:center}
+.hero-decor{position:absolute;inset:0;pointer-events:none}
+.hero-decor span{position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.06)}
+.hero-decor span:nth-child(1){width:400px;height:400px;right:-100px;top:-130px}
+.hero-decor span:nth-child(2){width:260px;height:260px;left:-70px;bottom:-80px}
+.hero-decor span:nth-child(3){width:180px;height:180px;right:15%;bottom:-50px}
+.hero-content{position:relative;z-index:1}
+.hero-badge{display:inline-block;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);
+  padding:.3rem 1rem;border-radius:20px;font-size:.72rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:1.2px;margin-bottom:.9rem}
+.hero-title{font-family:'Poppins',sans-serif;font-size:2.4rem;font-weight:800;
+  line-height:1.15;margin-bottom:.7rem;text-shadow:0 2px 12px rgba(0,0,0,.3)}
+.hero-sub{font-size:.97rem;color:rgba(255,255,255,.82);max-width:580px;margin:0 auto}
+.page-hero{background:linear-gradient(135deg,var(--navy-xl),var(--navy-dk),var(--navy));
+  padding:2.8rem 1.5rem;color:#fff;text-align:center;position:relative;overflow:hidden}
+.page-hero::after{content:'';position:absolute;inset:0;
+  background:url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23fff' fill-opacity='0.02'%3E%3Cpath d='M0 40L40 0H20L0 20M40 40V20L20 40'/%3E%3C/g%3E%3C/svg%3E");pointer-events:none}
+.page-hero h1{font-family:'Poppins',sans-serif;font-size:1.9rem;font-weight:800;margin-bottom:.4rem;position:relative;z-index:1}
+.page-hero p{font-size:.93rem;color:rgba(255,255,255,.8);position:relative;z-index:1}
+
+/* ===== STATS ===== */
+.stats-wrap{background:#fff;padding:1.5rem;border-bottom:2px solid #f1f5f9;
+  box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;max-width:1200px;margin:0 auto}
+.stat-card{display:flex;align-items:center;gap:.8rem;padding:1rem 1.2rem;border-radius:var(--r);
+  border:1.5px solid #e2e8f0;transition:var(--tr);position:relative;overflow:hidden}
+.stat-card::after{content:'';position:absolute;right:-8px;bottom:-8px;width:55px;height:55px;
+  border-radius:50%;background:rgba(0,0,0,.04)}
+.stat-card:hover{transform:translateY(-3px);box-shadow:var(--sh-md)}
+.stat-icon{font-size:1.85rem;flex-shrink:0;position:relative;z-index:1}
+.stat-val{font-size:1.6rem;font-weight:800;font-family:'Poppins',sans-serif;display:block;line-height:1;position:relative;z-index:1}
+.stat-lbl{font-size:.72rem;color:var(--slate);font-weight:500;text-transform:uppercase;letter-spacing:.5px;position:relative;z-index:1}
+.sc-blue{background:linear-gradient(135deg,#eff6ff,#dbeafe);border-color:#bfdbfe}.sc-blue .stat-val{color:var(--boys)}
+.sc-teal{background:linear-gradient(135deg,#ecfdf5,#d1fae5);border-color:#a7f3d0}.sc-teal .stat-val{color:#059669}
+.sc-pink{background:linear-gradient(135deg,#fdf2f8,#fce7f3);border-color:#fbcfe8}.sc-pink .stat-val{color:var(--girls)}
+.sc-green{background:linear-gradient(135deg,#f0fdf4,#dcfce7);border-color:#bbf7d0}.sc-green .stat-val{color:#16a34a}
+</style>
+<style>
+/* ===== COUNTDOWN ===== */
+.countdown-wrap{max-width:1200px;margin:1.5rem auto;border-radius:var(--r-lg);
+  box-shadow:var(--sh-md);overflow:hidden;background:#fff;border:1.5px solid #e2e8f0}
+.countdown-inner{display:grid;grid-template-columns:1fr 240px}
+.cdown-left{padding:1.8rem 2rem;border-right:1px solid #f1f5f9}
+.cdown-title{font-family:'Poppins',sans-serif;font-size:1.15rem;font-weight:700;color:var(--navy);margin-bottom:.3rem}
+.cdown-subtitle{font-size:.83rem;color:var(--slate);margin-bottom:1.1rem}
+.timer-row{display:flex;gap:.75rem;flex-wrap:wrap}
+.timer-blk{text-align:center;background:linear-gradient(135deg,var(--navy-dk),var(--navy));
+  color:#fff;border-radius:var(--r-sm);padding:.65rem .95rem;min-width:66px;
+  box-shadow:0 4px 12px rgba(26,58,92,.3)}
+.timer-blk.urgent{background:linear-gradient(135deg,#dc2626,#ef4444)}
+.timer-blk.warning{background:linear-gradient(135deg,#d97706,#f59e0b)}
+.timer-num{display:block;font-size:1.65rem;font-weight:800;font-family:'Poppins',sans-serif;line-height:1}
+.timer-lbl{display:block;font-size:.58rem;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,.7);margin-top:.2rem}
+.cdown-right{padding:1.8rem 1.5rem;background:linear-gradient(135deg,#f8fafc,#f0f4f8);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.75rem}
+.download-title{font-size:.9rem;font-weight:700;color:var(--navy)}
+.download-sub{font-size:.75rem;color:var(--slate);text-align:center}
+.dl-btns{display:flex;flex-direction:column;gap:.45rem;width:100%}
+.dl-btns .btn{justify-content:center;width:100%}
+
+/* ===== ALLOCATION DISPLAY ===== */
+.alloc-section{max-width:1200px;margin:0 auto;padding:1.5rem}
+.alloc-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.1rem;flex-wrap:wrap;gap:.75rem}
+.sec-title{font-family:'Poppins',sans-serif;font-size:1.3rem;font-weight:700;color:var(--navy)}
+.sec-title::after{content:'';display:block;width:44px;height:3px;
+  background:linear-gradient(90deg,var(--accent),var(--navy));border-radius:2px;margin-top:.35rem}
+.sec-title.ctr::after{margin:.35rem auto 0}
+.sec-sub{font-size:.83rem;color:var(--slate);margin-top:.2rem}
+.tabs-row{display:flex;gap:.4rem;margin-bottom:1.2rem;flex-wrap:wrap}
+.tab-btn{padding:.4rem .95rem;border-radius:20px;background:#e2e8f0;color:var(--slate);
+  font-size:.8rem;font-weight:600;border:none;cursor:pointer;transition:var(--tr)}
+.tab-btn.active{background:var(--navy);color:#fff}
+.tab-btn:hover:not(.active){background:var(--navy-lt);color:#fff}
+.rooms-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:1.25rem}
+
+/* ===== ROOM CARD ===== */
+.room-card{background:#fff;border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;
+  border:1.5px solid #e2e8f0;transition:var(--tr);animation:cardIn .3s ease both}
+.room-card:hover{box-shadow:var(--sh-md);transform:translateY(-2px)}
+.rc-boys{border-left:4px solid var(--boys)}.rc-girls{border-left:4px solid var(--girls)}
+@keyframes cardIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.rc-head{display:flex;align-items:center;justify-content:space-between;
+  padding:.85rem 1rem;cursor:pointer;border-bottom:1px solid #f1f5f9;user-select:none;transition:var(--tr)}
+.rc-boys .rc-head{background:linear-gradient(135deg,#eff6ff,#f8fafc)}
+.rc-girls .rc-head{background:linear-gradient(135deg,#fdf2f8,#f8fafc)}
+.rc-head:hover{filter:brightness(.97)}
+.rc-left{display:flex;align-items:center;gap:.45rem}
+.gender-badge{font-size:.67rem;font-weight:700;padding:.18rem .5rem;border-radius:20px;text-transform:uppercase;letter-spacing:.5px}
+.gb-boys{background:var(--boys-lt);color:var(--boys)}.gb-girls{background:var(--girls-lt);color:var(--girls)}
+.rc-name{font-size:.92rem;font-weight:700;color:var(--navy)}
+.rc-code{font-size:.75rem;color:var(--slate);margin-left:.22rem}
+.rc-right{display:flex;align-items:center;gap:.45rem}
+.occ-text{font-size:.78rem;font-weight:700;color:var(--navy)}
+.prog-bar{width:56px;height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px;transition:width .4s}
+.rc-toggle{font-size:.72rem;color:var(--slate)}
+.rc-body{animation:fadeIn .2s ease}
+.t-table{width:100%;border-collapse:collapse;font-size:.81rem}
+.t-table th{background:#f8fafc;padding:.45rem .75rem;text-align:left;font-weight:600;
+  color:var(--slate);font-size:.7rem;text-transform:uppercase;letter-spacing:.5px;
+  border-bottom:1px solid #f1f5f9;position:sticky;top:0;z-index:1}
+.t-table td{padding:.5rem .75rem;border-bottom:1px solid #f8fafc;color:#374151;vertical-align:middle}
+.t-table tbody tr:hover{background:#f0f5ff}
+.t-table tbody tr:last-child td{border-bottom:none}
+.td-num{color:var(--slate);font-weight:600;width:28px}
+.loc-badge{display:inline-block;padding:.13rem .48rem;border-radius:20px;
+  font-size:.7rem;font-weight:600;background:#f1f5f9;color:var(--slate)}
+.loc-chips{display:flex;flex-wrap:wrap;gap:.3rem;padding:.55rem .75rem;
+  background:#fafbfc;border-top:1px solid #f1f5f9}
+.loc-chip{display:inline-flex;align-items:center;gap:.22rem;padding:.18rem .52rem;
+  border-radius:20px;font-size:.7rem;font-weight:600;background:#e0e7ff;color:#3730a3}
+.loc-chip .lcc{background:#3730a3;color:#fff;border-radius:50%;width:15px;height:15px;
+  display:inline-flex;align-items:center;justify-content:center;font-size:.6rem}
+.rc-empty{padding:1rem .75rem;color:var(--slate);font-size:.81rem;font-style:italic}
+
+/* ===== EMPTY STATE ===== */
+.empty-state{text-align:center;padding:3.5rem 1.5rem;background:#fff;
+  border-radius:var(--r-lg);box-shadow:var(--sh);max-width:500px;margin:2rem auto;
+  border:2px dashed #e2e8f0}
+.empty-icon{font-size:3rem;margin-bottom:.9rem}
+.empty-title{font-size:1.1rem;font-weight:700;color:var(--navy);margin-bottom:.5rem}
+.empty-msg{color:var(--slate);font-size:.88rem;line-height:1.65;margin-bottom:1.25rem}
+.loading-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4rem;gap:1rem;color:var(--slate)}
+.loading-spinner{width:42px;height:42px;border:3px solid #e2e8f0;border-top-color:var(--navy);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* ===== LEADER / ASST LEADER BADGES ===== */
+.role-badge{display:inline-flex;align-items:center;gap:.22rem;padding:.12rem .45rem;
+  border-radius:20px;font-size:.65rem;font-weight:800;text-transform:uppercase;
+  letter-spacing:.5px;vertical-align:middle;margin-left:.3rem;white-space:nowrap}
+.role-leader{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;
+  box-shadow:0 1px 5px rgba(245,158,11,.45)}
+.role-asst{background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;
+  box-shadow:0 1px 5px rgba(59,130,246,.4)}
+.t-table tbody tr.tr-leader{background:linear-gradient(90deg,#fffbeb,#fef9ec)!important}
+.t-table tbody tr.tr-asst{background:linear-gradient(90deg,#eff6ff,#dbeafe)!important}
+.t-table tbody tr.tr-leader:hover{background:linear-gradient(90deg,#fef3c7,#fde68a)!important}
+.t-table tbody tr.tr-asst:hover{background:linear-gradient(90deg,#dbeafe,#bfdbfe)!important}
+.tr-leader .td-name-cell,.tr-asst .td-name-cell{font-weight:700}
+.rc-leaders{display:flex;gap:.6rem;flex-wrap:wrap;padding:.5rem .75rem;
+  background:linear-gradient(90deg,#fffbeb,#f8fafc);border-bottom:1px solid #f1f5f9;font-size:.78rem}
+.rc-leader-item{display:flex;align-items:center;gap:.28rem;color:var(--navy-dk);font-weight:600}
+</style>
+<style>
+/* ===== ADMIN ===== */
+.admin-page-hdr{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:1rem;padding:1.1rem 0 1rem}
+.admin-page-title{font-family:'Poppins',sans-serif;font-size:1.55rem;font-weight:800;color:var(--navy)}
+.admin-page-sub{font-size:.86rem;color:var(--slate);margin-top:.2rem}
+.header-acts{display:flex;gap:.5rem;flex-wrap:wrap}
+.dash-stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem}
+.dsc{background:#fff;border-radius:var(--r);padding:1.2rem;display:flex;align-items:center;gap:1rem;
+  box-shadow:var(--sh);border:1.5px solid #e2e8f0;transition:var(--tr);cursor:pointer;animation:cardIn .3s ease both}
+.dsc:hover{transform:translateY(-3px);box-shadow:var(--sh-md)}
+.dsc-icon{font-size:2rem;flex-shrink:0}
+.dsc-val{font-size:1.75rem;font-weight:800;font-family:'Poppins',sans-serif;display:block;line-height:1}
+.dsc-lbl{font-size:.72rem;color:var(--slate);font-weight:500;text-transform:uppercase}
+.dsc-sub{font-size:.7rem;color:#94a3b8;margin-top:.15rem}
+.dsc-arr{margin-left:auto;color:#94a3b8;font-size:1rem}
+.dc-blue{background:linear-gradient(135deg,#fff 60%,#eff6ff 100%)}.dc-blue .dsc-val{color:var(--boys)}
+.dc-teal{background:linear-gradient(135deg,#fff 60%,#ecfdf5 100%)}.dc-teal .dsc-val{color:#059669}
+.dc-pink{background:linear-gradient(135deg,#fff 60%,#fdf2f8 100%)}.dc-pink .dsc-val{color:var(--girls)}
+.dc-green{background:linear-gradient(135deg,#fff 60%,#f0fdf4 100%)}.dc-green .dsc-val{color:#16a34a}
+.dc-indigo{background:linear-gradient(135deg,#fff 60%,#eef2ff 100%)}.dc-indigo .dsc-val{color:#4f46e5}
+.dc-purple{background:linear-gradient(135deg,#fff 60%,#faf5ff 100%)}.dc-purple .dsc-val{color:#7c3aed}
+.banner{display:flex;align-items:center;gap:1rem;padding:1rem 1.2rem;border-radius:var(--r);margin-bottom:1.5rem;flex-wrap:wrap}
+.banner-active{background:linear-gradient(135deg,#f0fdf4,#ecfdf5);border:1.5px solid #86efac;color:#15803d}
+.banner-warning{background:linear-gradient(135deg,#fffbeb,#fef9ec);border:1.5px solid #fde68a;color:#d97706}
+.banner-urgent{background:linear-gradient(135deg,#fef2f2,#fff5f5);border:1.5px solid #fca5a5;color:#dc2626}
+.banner-inactive{background:#f8fafc;border:1.5px solid #e2e8f0;color:var(--slate)}
+.banner-icon{font-size:1.25rem;flex-shrink:0}.banner-txt{flex:1;font-size:.875rem;font-weight:600}
+.banner-acts{display:flex;gap:.5rem;flex-wrap:wrap}
+.qa-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.qa-card{background:#fff;border-radius:var(--r);padding:1.4rem;border:1.5px solid #e2e8f0;
+  cursor:pointer;transition:var(--tr);text-align:left;box-shadow:var(--sh);
+  display:block;width:100%;font-family:inherit;color:inherit;animation:cardIn .3s ease both}
+.qa-card:hover{border-color:var(--navy-lt);transform:translateY(-2px);box-shadow:var(--sh-md);
+  background:linear-gradient(135deg,#f8fafc,#eff6ff)}
+.qa-icon{font-size:1.75rem;display:block;margin-bottom:.7rem}
+.qa-card h3{font-size:.93rem;font-weight:700;color:var(--navy);margin-bottom:.28rem}
+.qa-card p{font-size:.77rem;color:var(--slate)}
+.dash-sec-title{font-size:.98rem;font-weight:700;color:var(--navy);margin-bottom:.85rem;
+  padding-bottom:.4rem;border-bottom:2px solid #f1f5f9}
+/* Trainee */
+.trainee-cols{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-top:1rem}
+.t-panel{background:#fff;border-radius:var(--r-lg);box-shadow:var(--sh);overflow:hidden;border:1.5px solid #e2e8f0}
+.tp-boys{border-top:4px solid var(--boys)}.tp-girls{border-top:4px solid var(--girls)}
+.tp-head{padding:.9rem 1.1rem;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between}
+.tp-boys .tp-head{background:linear-gradient(135deg,#eff6ff,#f8fafc)}
+.tp-girls .tp-head{background:linear-gradient(135deg,#fdf2f8,#f8fafc)}
+.tp-title{display:flex;align-items:center;gap:.45rem}
+.tp-title h2{font-size:.97rem;font-weight:700;color:var(--navy)}
+.tp-count{background:var(--navy);color:#fff;border-radius:20px;padding:.12rem .48rem;font-size:.7rem;font-weight:700}
+.tp-filters{display:flex;gap:.5rem;padding:.65rem .9rem;border-bottom:1px solid #f1f5f9;flex-wrap:wrap}
+.filter-input{flex:1;min-width:110px;font-size:.8rem;padding:.38rem .65rem;border:1.5px solid #e2e8f0;border-radius:var(--r-sm);background:#fff}
+.filter-input:focus{border-color:var(--navy-lt)}
+.filter-sel{font-size:.8rem;padding:.38rem .65rem;border:1.5px solid #e2e8f0;border-radius:var(--r-sm);background:#fff;cursor:pointer;min-width:120px}
+.filter-sel:focus{border-color:var(--navy-lt)}
+.tp-empty{padding:2rem;text-align:center;color:var(--slate)}.tp-empty span{font-size:1.8rem;display:block;margin-bottom:.45rem}
+.tbl-scroll{overflow-x:auto;max-height:400px;overflow-y:auto}
+.data-tbl{width:100%;border-collapse:collapse;font-size:.81rem}
+.data-tbl th{background:#f8fafc;padding:.45rem .7rem;text-align:left;font-weight:600;color:var(--slate);font-size:.7rem;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid #f1f5f9;position:sticky;top:0;z-index:1}
+.data-tbl td{padding:.5rem .7rem;border-bottom:1px solid #f8fafc;color:#374151;vertical-align:middle}
+.data-tbl tbody tr:hover{background:#f0f5ff}
+.td-acts{display:flex;gap:.35rem;white-space:nowrap}
+.t-sumbar{display:flex;gap:1rem;flex-wrap:wrap;padding:.7rem 1.1rem;background:#fff;border-radius:var(--r);margin-bottom:.9rem;box-shadow:var(--sh);font-size:.86rem}
+.t-sumbar span{color:var(--slate)}.t-sumbar strong{color:var(--navy)}
+/* Rooms */
+.room-stats-row{display:grid;grid-template-columns:repeat(6,1fr);gap:.7rem;margin-bottom:1.2rem}
+.rsi{background:#fff;border-radius:var(--r-sm);padding:.7rem .9rem;text-align:center;box-shadow:var(--sh);border:1.5px solid #e2e8f0;transition:var(--tr)}
+.rsi:hover{transform:translateY(-2px);box-shadow:var(--sh-md)}
+.rsi-val{display:block;font-size:1.35rem;font-weight:800;font-family:'Poppins',sans-serif;color:var(--navy)}
+.rsi-lbl{display:block;font-size:.67rem;color:var(--slate);text-transform:uppercase;letter-spacing:.5px;margin-top:.12rem}
+.rsi-boys .rsi-val{color:var(--boys)}.rsi-girls .rsi-val{color:var(--girls)}
+.rooms-mgmt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem}
+.rmc{background:#fff;border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;border:1.5px solid #e2e8f0;transition:var(--tr);animation:cardIn .3s ease both}
+.rmc:hover{transform:translateY(-2px);box-shadow:var(--sh-md)}
+.rmc-boys{border-left:4px solid var(--boys)}.rmc-girls{border-left:4px solid var(--girls)}
+.rmc-top{display:flex;align-items:flex-start;justify-content:space-between;padding:.9rem 1rem .7rem}
+.rmc-info{flex:1}.rmc-badge{display:inline-block;font-size:.68rem;font-weight:700;padding:.13rem .48rem;border-radius:20px;text-transform:uppercase;margin-bottom:.3rem}
+.rmc-num{font-size:.97rem;font-weight:700;color:var(--navy)}.rmc-name{font-size:.8rem;color:var(--slate)}
+.rmc-cap{text-align:center;background:#f8fafc;border-radius:var(--r-sm);padding:.45rem .7rem;border:1px solid #e2e8f0;min-width:56px}
+.rmc-cap-val{display:block;font-size:1.35rem;font-weight:800;color:var(--navy);font-family:'Poppins',sans-serif}
+.rmc-cap-lbl{display:block;font-size:.62rem;color:var(--slate);text-transform:uppercase;letter-spacing:.5px}
+.rmc-acts{display:flex;gap:.45rem;padding:.45rem .9rem .8rem}
+</style>
+<style>
+/* ===== GALLERY ===== */
+.gallery-filter-row{display:flex;flex-wrap:wrap;gap:.4rem;padding:1.2rem 0;justify-content:center}
+.gf-btn{padding:.38rem .95rem;border-radius:20px;background:#e2e8f0;color:var(--slate);border:none;cursor:pointer;font-size:.8rem;font-weight:600;transition:var(--tr)}
+.gf-btn.active{background:var(--navy);color:#fff}
+.gf-btn:hover:not(.active){background:var(--navy-lt);color:#fff}
+.gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1.25rem;padding-bottom:2rem}
+.gal-card{background:#fff;border-radius:var(--r);overflow:hidden;box-shadow:var(--sh);cursor:pointer;transition:var(--tr);border:1.5px solid #e2e8f0;animation:cardIn .3s ease both}
+.gal-card:hover{transform:translateY(-4px);box-shadow:var(--sh-lg)}
+.gal-img-wrap{position:relative;aspect-ratio:4/3;overflow:hidden;background:#f1f5f9}
+.gal-img{width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.gal-card:hover .gal-img{transform:scale(1.06)}
+.gal-overlay{position:absolute;inset:0;background:rgba(0,0,0,0);display:flex;align-items:center;justify-content:center;transition:var(--tr)}
+.gal-card:hover .gal-overlay{background:rgba(0,0,0,.3)}
+.gal-zoom{font-size:1.4rem;opacity:0;transition:var(--tr)}
+.gal-card:hover .gal-zoom{opacity:1}
+.gal-placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:2.5rem;background:#f1f5f9;color:#94a3b8}
+.gal-info{padding:.75rem .95rem}
+.gal-title{font-size:.88rem;font-weight:600;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:.25rem}
+.gal-cap{font-size:.76rem;color:var(--slate);margin-bottom:.4rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gal-cat-badge{display:inline-block;padding:.13rem .5rem;background:#f1f5f9;color:var(--slate);border-radius:20px;font-size:.68rem;font-weight:600;text-transform:capitalize}
+.upload-area{border:2px dashed #cbd5e1;border-radius:var(--r-lg);padding:2.2rem;text-align:center;background:#f8fafc;cursor:pointer;transition:var(--tr);margin-bottom:1.5rem}
+.upload-area:hover{border-color:var(--navy-lt);background:#eff6ff;transform:scale(1.01)}
+.upload-icon{font-size:2.5rem;margin-bottom:.7rem}.upload-text{font-size:.9rem;font-weight:600;color:var(--navy);margin-bottom:.22rem}.upload-hint{font-size:.77rem;color:var(--slate)}
+.gal-admin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem}
+.gac{background:#fff;border-radius:var(--r-sm);overflow:hidden;box-shadow:var(--sh);border:1.5px solid #e2e8f0;transition:var(--tr)}
+.gac:hover{transform:translateY(-2px);box-shadow:var(--sh-md)}
+.gac-img-wrap{position:relative;aspect-ratio:4/3;overflow:hidden;background:#f1f5f9}
+.gac-img{width:100%;height:100%;object-fit:cover}
+.gac-acts{position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;gap:.45rem;opacity:0;transition:var(--tr)}
+.gac:hover .gac-acts{opacity:1}
+.gac-info{padding:.55rem .7rem}.gac-title{font-size:.8rem;font-weight:600;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gac-cat{font-size:.68rem;color:var(--slate)}
+/* Lightbox */
+.lightbox-ov{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:5000;display:flex;align-items:center;justify-content:center;animation:fadeIn .15s ease}
+.lb-box{position:relative;max-width:90vw;max-height:90vh;display:flex;flex-direction:column;align-items:center;gap:.9rem}
+.lb-img{max-width:85vw;max-height:74vh;object-fit:contain;border-radius:var(--r-sm);box-shadow:var(--sh-xl)}
+.lb-cap{text-align:center;color:#fff}.lb-cap h3{font-size:.97rem;font-weight:600;margin-bottom:.2rem}.lb-cap p{font-size:.83rem;color:rgba(255,255,255,.7)}.lb-counter{font-size:.75rem;color:rgba(255,255,255,.5);display:block;margin-top:.3rem}
+.lb-close{position:fixed;top:1.5rem;right:1.5rem;background:rgba(255,255,255,.15);border:none;color:#fff;font-size:1.5rem;width:40px;height:40px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:var(--tr)}
+.lb-close:hover{background:rgba(255,255,255,.25)}
+.lb-prev,.lb-next{position:fixed;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.14);border:none;color:#fff;font-size:2rem;width:50px;height:50px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:var(--tr)}
+.lb-prev{left:1.5rem}.lb-next{right:1.5rem}
+.lb-prev:hover,.lb-next:hover{background:rgba(255,255,255,.25)}
+/* History */
+.hist-tbl-wrap{overflow-x:auto;background:#fff;border-radius:var(--r-lg);box-shadow:var(--sh);overflow:hidden}
+.hist-tbl{width:100%;border-collapse:collapse;font-size:.84rem}
+.hist-tbl th{background:linear-gradient(135deg,var(--navy-dk),var(--navy));color:#fff;padding:.6rem 1rem;text-align:left;font-weight:600;font-size:.76rem;letter-spacing:.5px;white-space:nowrap}
+.hist-tbl td{padding:.58rem 1rem;border-bottom:1px solid #f1f5f9;color:#374151;white-space:nowrap}
+.hist-tbl tbody tr:hover{background:#f0f5ff}
+.badge-active{background:#dcfce7;color:#15803d;padding:.18rem .48rem;border-radius:20px;font-size:.7rem;font-weight:700}
+.badge-expired{background:#f1f5f9;color:var(--slate);padding:.18rem .48rem;border-radius:20px;font-size:.7rem;font-weight:700}
+.hist-acts{display:flex;gap:.35rem}
+/* Alloc modal */
+.alloc-desc{font-size:.87rem;color:var(--slate);margin-bottom:1.2rem;line-height:1.65}
+.alloc-info-box{background:#f8fafc;border-radius:var(--r-sm);padding:.8rem 1rem;margin-top:.9rem;border-left:3px solid var(--navy-lt);display:flex;flex-direction:column;gap:.38rem}
+.aii{font-size:.81rem;color:var(--slate);display:flex;align-items:center;gap:.38rem}
+.result-success{background:#f0fdf4;border:1.5px solid #86efac;color:#15803d;border-radius:var(--r-sm);padding:.7rem 1rem;font-size:.88rem;font-weight:600;margin-bottom:1.1rem;display:flex;align-items:center;gap:.45rem}
+.result-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;margin-bottom:1.1rem}
+.rs-card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:var(--r-sm);padding:.7rem;text-align:center}
+.rs-val{display:block;font-size:1.45rem;font-weight:800;font-family:'Poppins',sans-serif;color:var(--navy)}
+.rs-lbl{display:block;font-size:.68rem;color:var(--slate);margin-top:.18rem}
+.result-warn,.result-unalloc{background:#fffbeb;border:1px solid #fde68a;border-radius:var(--r-sm);padding:.7rem .9rem;font-size:.81rem;color:#92400e;margin-bottom:.7rem}
+.result-warn h4,.result-unalloc h4{font-weight:700;margin-bottom:.35rem}
+/* Login */
+.login-page{min-height:calc(100vh - 200px);display:flex;align-items:center;justify-content:center;padding:2rem;
+  background:linear-gradient(135deg,var(--navy-xl) 0%,var(--navy-dk) 40%,var(--navy-lt) 100%);position:relative;overflow:hidden}
+.login-bg span{position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.07);pointer-events:none}
+.login-bg span:nth-child(1){width:400px;height:400px;top:-130px;right:-100px}
+.login-bg span:nth-child(2){width:280px;height:280px;bottom:-80px;left:-80px}
+.login-bg span:nth-child(3){width:180px;height:180px;bottom:100px;right:25%}
+.login-card{background:#fff;border-radius:var(--r-lg);width:100%;max-width:430px;box-shadow:var(--sh-xl);position:relative;z-index:1;animation:slideUp .3s ease;overflow:hidden}
+.login-card-top{background:linear-gradient(135deg,var(--navy-xl),var(--navy-dk),var(--navy));padding:2.2rem 2rem;text-align:center;color:#fff}
+.login-emblem{width:74px;height:74px;border-radius:50%;background:rgba(255,255,255,.15);border:2.5px solid rgba(255,255,255,.3);display:inline-flex;align-items:center;justify-content:center;margin-bottom:1rem;box-shadow:0 4px 20px rgba(0,0,0,.25)}
+.login-emblem span{font-family:'Poppins',sans-serif;font-size:1.5rem;font-weight:800;color:#fff;letter-spacing:1px}
+.login-card-top h1{font-family:'Poppins',sans-serif;font-size:1.4rem;font-weight:800;margin-bottom:.25rem}
+.login-card-top p{font-size:.83rem;color:rgba(255,255,255,.72)}
+.login-form-area{padding:2rem}
+.btn-login-submit{width:100%;justify-content:center;padding:.72rem;font-size:.95rem;margin-top:.25rem;border-radius:var(--r-sm)}
+.login-footer-note{padding:.9rem 2rem 1.5rem;text-align:center;font-size:.77rem;color:var(--slate);border-top:1px solid #f1f5f9;background:#fafbfc}
+.login-footer-note code{background:#f1f5f9;padding:.1rem .35rem;border-radius:4px;font-family:monospace;color:var(--navy);font-size:.82rem}
+.login-warn{color:#dc2626;font-size:.75rem;margin-top:.3rem}
+/* About */
+.about-sec{padding:3rem 0;border-bottom:1px solid #f1f5f9}
+.about-sec:last-child{border-bottom:none}
+.bg-light{background:#f8fafc;margin:0 -1.5rem;padding-left:1.5rem;padding-right:1.5rem}
+.sec-eyebrow{display:inline-block;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--accent);background:#eff6ff;padding:.28rem .75rem;border-radius:20px;margin-bottom:.7rem}
+.about-mission-grid{display:grid;grid-template-columns:1fr 260px;gap:2.5rem;align-items:start;margin-top:1rem}
+.about-p{font-size:.92rem;color:#475569;line-height:1.72;margin-bottom:.9rem}
+.mission-stats{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+.ms-card{text-align:center;background:#fff;border-radius:var(--r);padding:1.1rem;box-shadow:var(--sh);border:1.5px solid #e2e8f0;transition:var(--tr)}
+.ms-card:hover{transform:translateY(-2px);box-shadow:var(--sh-md)}
+.ms-num{display:block;font-size:1.85rem;font-weight:800;font-family:'Poppins',sans-serif;color:var(--navy)}
+.ms-lbl{display:block;font-size:.73rem;color:var(--slate);margin-top:.2rem}
+.values-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem;margin-top:1.4rem}
+.val-card{background:#fff;border-radius:var(--r);padding:1.4rem;box-shadow:var(--sh);border:1.5px solid #e2e8f0;transition:var(--tr);animation:cardIn .3s ease both}
+.val-card:hover{transform:translateY(-3px);box-shadow:var(--sh-md)}
+.val-icon{font-size:1.9rem;margin-bottom:.7rem}.val-title{font-size:.93rem;font-weight:700;color:var(--navy);margin-bottom:.35rem}.val-desc{font-size:.8rem;color:var(--slate);line-height:1.62}
+.fac-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.9rem;margin-top:1.3rem}
+.fac-item{display:flex;align-items:flex-start;gap:.7rem;padding:.9rem 1.1rem;background:#fff;border-radius:var(--r-sm);box-shadow:var(--sh);border:1px solid #f1f5f9;transition:var(--tr)}
+.fac-item:hover{box-shadow:var(--sh-md)}
+.fac-icon{font-size:1.4rem;flex-shrink:0}
+.fac-name{font-size:.86rem;font-weight:600;color:var(--navy)}.fac-detail{font-size:.77rem;color:var(--slate);margin-top:.12rem}
+.rules-list{list-style:none;display:flex;flex-direction:column;gap:.55rem;margin-top:1.2rem}
+.rule-item{display:flex;align-items:flex-start;gap:.7rem;background:#fff;padding:.7rem .95rem;border-radius:var(--r-sm);box-shadow:var(--sh)}
+.rule-num{font-weight:800;color:#fff;background:var(--navy);border-radius:4px;padding:.08rem .3rem;flex-shrink:0;font-size:.7rem;min-width:24px;text-align:center;line-height:1.6}
+.rule-txt{font-size:.86rem;color:#475569;line-height:1.52}
+.ai-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:1.3rem}
+.ai-card{background:#fff;border-radius:var(--r);padding:1.4rem;box-shadow:var(--sh);border:1.5px solid #e2e8f0;text-align:center;transition:var(--tr)}
+.ai-card:hover{transform:translateY(-2px);box-shadow:var(--sh-md)}
+.ai-icon{font-size:1.9rem;margin-bottom:.7rem}
+.ai-card h3{font-size:.88rem;font-weight:700;color:var(--navy);margin-bottom:.35rem}
+.ai-card p{font-size:.77rem;color:var(--slate);line-height:1.62}
+.contact-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem;margin-top:1.3rem}
+.contact-item{display:flex;align-items:flex-start;gap:.7rem;background:#fff;padding:1.1rem;border-radius:var(--r);box-shadow:var(--sh);transition:var(--tr)}
+.contact-item:hover{box-shadow:var(--sh-md)}
+.contact-icon{font-size:1.4rem;flex-shrink:0}
+.contact-item strong{display:block;font-size:.86rem;font-weight:700;color:var(--navy);margin-bottom:.22rem}
+.contact-item p{font-size:.8rem;color:var(--slate);line-height:1.52}
+/* Footer */
+.site-footer::before{content:'';display:block;height:4px;background:linear-gradient(90deg,#f59e0b,#10b981,#3b82f6,#9d174d,#8b5cf6)}
+.site-footer{background:var(--navy-xl);color:rgba(255,255,255,.8);margin-top:auto}
+.footer-inner{max-width:1200px;margin:0 auto;padding:2.5rem 1.5rem 0}
+.footer-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:2rem;padding-bottom:2rem;border-bottom:1px solid rgba(255,255,255,.09)}
+.footer-mark{font-family:'Poppins',sans-serif;font-size:1.1rem;font-weight:800;background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.18);border-radius:50%;width:38px;height:38px;display:flex;align-items:center;justify-content:center;margin-bottom:.7rem;color:#fff}
+.footer-brand{font-size:.97rem;font-weight:700;color:#fff;margin-bottom:.35rem}
+.footer-tagline{font-size:.77rem;line-height:1.62;color:rgba(255,255,255,.58)}
+.footer-heading{font-size:.77rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,.88);margin-bottom:.7rem}
+.footer-links{list-style:none;display:flex;flex-direction:column;gap:.38rem}
+.footer-links li{font-size:.78rem;color:rgba(255,255,255,.58)}
+.footer-links a{color:rgba(255,255,255,.58);transition:var(--tr)}.footer-links a:hover{color:#fff}
+.footer-addr p{font-size:.78rem;color:rgba(255,255,255,.58);margin-bottom:.18rem}
+.footer-bottom{padding:1.1rem 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.45rem;font-size:.76rem;color:rgba(255,255,255,.45)}
+/* Responsive */
+@media(max-width:900px){
+  .header-inner{grid-template-columns:80px 1fr 80px;gap:.7rem;padding:.8rem 1rem}
+  .hdr-logo-ring{width:56px;height:56px}.hdr-logo-ring .logo-txt{font-size:.8rem}
+  .hdr-title{font-size:1.3rem}
+  .form-row{grid-template-columns:1fr}.trainee-cols{grid-template-columns:1fr}
+  .dash-stats-grid{grid-template-columns:repeat(2,1fr)}.qa-grid{grid-template-columns:repeat(2,1fr)}
+  .values-grid{grid-template-columns:repeat(2,1fr)}.ai-grid{grid-template-columns:repeat(2,1fr)}
+  .about-mission-grid{grid-template-columns:1fr}.contact-grid{grid-template-columns:1fr}
+  .footer-grid{grid-template-columns:1fr 1fr}.stats-grid{grid-template-columns:repeat(2,1fr)}
+  .room-stats-row{grid-template-columns:repeat(3,1fr)}.countdown-inner{grid-template-columns:1fr}
+  .cdown-right{border-top:1px solid #f1f5f9}.fac-grid{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+  .header-inner{grid-template-columns:52px 1fr 52px;gap:.4rem;padding:.6rem .9rem;min-height:68px}
+  .hdr-logo-ring{width:46px;height:46px}.hdr-logo-ring .logo-txt{font-size:.68rem}
+  .hdr-logo-lbl{display:none}.hdr-title{font-size:1rem}.hdr-sub{display:none}
+  .nav-links{display:none;flex-direction:column;position:fixed;inset:0;top:0;background:var(--navy-xl);z-index:999;padding:5rem 1.5rem 2rem;overflow-y:auto;gap:.15rem;align-items:flex-start}
+  .nav-links.open{display:flex}.nav-link{width:100%;padding:.6rem .9rem}
+  .btn-nav-login,.btn-nav-logout{width:auto}.hamburger{display:flex}
+  .dash-stats-grid{grid-template-columns:1fr 1fr}.qa-grid{grid-template-columns:1fr}
+  .values-grid{grid-template-columns:1fr}.rooms-grid{grid-template-columns:1fr}
+  .rooms-mgmt-grid{grid-template-columns:1fr}.ai-grid{grid-template-columns:1fr 1fr}
+  .gallery-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .room-stats-row{grid-template-columns:repeat(2,1fr)}.result-stats{grid-template-columns:repeat(2,1fr)}
+  .hero-title{font-size:1.5rem}.footer-grid{grid-template-columns:1fr}.stats-grid{grid-template-columns:1fr 1fr}
+  .admin-page-hdr{flex-direction:column;align-items:flex-start}.header-acts{flex-wrap:wrap}
+  .back-bar{flex-direction:column;align-items:flex-start}
+}
+/* Page transition */
+.main-content{animation:pageSlide .25s ease}
+@keyframes pageSlide{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="hdr-pattern"></div><div class="hdr-glow"></div>
+  <div class="header-inner container">
+    <div class="hdr-logo">
+      <div class="hdr-logo-ring">
+        <div class="logo-txt">Don<br/>Bosco<span>Mission</span></div>
+      </div>
+      <div class="hdr-logo-lbl">Don Bosco</div>
+    </div>
+    <div class="hdr-center">
+      <div class="hdr-eyebrow">Salesian Mission · Bengaluru · Est. 1988</div>
+      <div class="hdr-title">Don Bosco <span>Skill Mission</span><br/>Bengaluru</div>
+      <div class="hdr-sub">Hostel Management &amp; Automated Room Allocation System</div>
+    </div>
+    <div class="hdr-logo" style="align-items:flex-end">
+      <div class="hdr-logo-ring">
+        <div class="logo-txt">DBSM<span>Bengaluru</span></div>
+      </div>
+      <div class="hdr-logo-lbl">DBSM Blr</div>
+    </div>
+  </div>
+  <div class="hdr-stripe"><span></span><span></span><span></span><span></span><span></span></div>
+</header>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-inner">
+    <span class="nav-brand">DBSM</span>
+    <ul class="nav-links" id="navLinks">
+      <li><span class="nav-link" data-page="home">🏠 Home</span></li>
+      <li><span class="nav-link" data-page="gallery">🖼 Gallery</span></li>
+      <li><span class="nav-link" data-page="about">ℹ About</span></li>
+      <li id="nav-sep" style="display:none"><span class="nav-sep"></span></li>
+      <li id="nav-al1" style="display:none"><span class="nav-link admin-link" data-page="admin-dashboard">📊 Dashboard</span></li>
+      <li id="nav-al2" style="display:none"><span class="nav-link admin-link" data-page="admin-trainees">👥 Trainees</span></li>
+      <li id="nav-al3" style="display:none"><span class="nav-link admin-link" data-page="admin-rooms">🚪 Rooms</span></li>
+      <li id="nav-al4" style="display:none"><span class="nav-link admin-link" data-page="admin-gallery">📷 Gallery</span></li>
+      <li id="nav-al5" style="display:none"><span class="nav-link admin-link" data-page="admin-history">📋 History</span></li>
+      <li id="nav-user" style="display:none"><span class="nav-user-pill" id="navUserBadge">👤 Admin</span></li>
+      <li id="nav-logout" style="display:none"><button class="btn-nav-logout" id="btnLogout">🚪 Logout</button></li>
+      <li id="nav-login"><button class="btn-nav-login" id="btnNavLogin">🔒 Admin Login</button></li>
+    </ul>
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main-content" id="mainContent"></main>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div><div class="footer-mark">DB</div><div class="footer-brand">DBSM Bengaluru</div><p class="footer-tagline">Don Bosco Skill Mission — Empowering Youth through Vocational Training &amp; Skill Development across India.</p></div>
+      <div><div class="footer-heading">Quick Links</div><ul class="footer-links">
+        <li><a href="#" data-page="home">Home &amp; Allocations</a></li>
+        <li><a href="#" data-page="gallery">Photo Gallery</a></li>
+        <li><a href="#" data-page="about">About DBSM</a></li>
+        <li><a href="#" data-page="admin-login">Admin Login</a></li>
+      </ul></div>
+      <div><div class="footer-heading">Hostel Info</div><ul class="footer-links">
+        <li>Separate Boys &amp; Girls Hostels</li><li>24/7 Security &amp; Supervision</li>
+        <li>Nutritious Meals Provided</li><li>Fully Furnished Rooms</li>
+      </ul></div>
+      <div><div class="footer-heading">Contact</div><div class="footer-addr">
+        <p>Don Bosco Skill Mission</p><p>Bengaluru, Karnataka</p><p>India – 560001</p>
+      </div></div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; <span id="footerYear"></span> DBSM Bengaluru — Hostel Management System. All rights reserved.</p>
+      <p>Developed for Don Bosco Skill Mission</p>
+    </div>
+  </div>
+</footer>
+</div>
+<div id="notifContainer"></div>
+<div id="modalRoot"></div>
+<div id="lightboxRoot"></div>
+<script>
+'use strict';
+/* ===== DB (localStorage) ===== */
+const DB=(function(){
+  const K={T:'dbsm_t',R:'dbsm_r',AL:'dbsm_al',G:'dbsm_g',AU:'dbsm_au',LR:'dbsm_lr'};
+  const get=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}};
+  const set=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+  const uid=()=>'_'+Date.now()+Math.random().toString(36).slice(2,6);
+  function initAuth(){if(!get(K.AU))set(K.AU,{username:'warden',password:'dbsm@2024'})}
+  function getAuth(){return get(K.AU)||{username:'warden',password:'dbsm@2024'}}
+  function checkLogin(u,p){const a=getAuth();return a.username===u&&a.password===p}
+  function getTrainees(){return get(K.T)||[]}
+  function addTrainee(d){const all=getTrainees();d.id=uid();d.createdAt=new Date().toISOString();all.push(d);set(K.T,all);return d}
+  function updateTrainee(id,d){const all=getTrainees();const i=all.findIndex(t=>t.id===id);if(i>-1){Object.assign(all[i],d);set(K.T,all);return all[i]}return null}
+  function deleteTrainee(id){set(K.T,getTrainees().filter(t=>t.id!==id))}
+  function getRooms(){return get(K.R)||[]}
+  function addRoom(d){const all=getRooms();if(all.find(r=>r.roomNumber===d.roomNumber))throw new Error('Room number already exists');d.id=uid();d.createdAt=new Date().toISOString();all.push(d);set(K.R,all);return d}
+  function updateRoom(id,d){const all=getRooms();const i=all.findIndex(r=>r.id===id);if(i>-1){Object.assign(all[i],d);set(K.R,all);return all[i]}return null}
+  function deleteRoom(id){set(K.R,getRooms().filter(r=>r.id!==id))}
+  function getAllocations(){return get(K.AL)||[]}
+  function getActiveAlloc(){const all=getAllocations();const a=all.find(x=>x.isActive);if(!a)return null;if(new Date()>new Date(a.expiryDate)){a.isActive=false;set(K.AL,all);return null}return a}
+  function saveAlloc(a){const all=getAllocations().map(x=>({...x,isActive:false}));a.id=uid();a.createdAt=new Date().toISOString();a.isActive=true;all.push(a);set(K.AL,all);return a}
+  function deleteAlloc(id){set(K.AL,getAllocations().filter(a=>a.id!==id))}
+  function getGallery(){return get(K.G)||[]}
+  function addGalleryItem(d){const all=getGallery();d.id=uid();d.createdAt=new Date().toISOString();all.push(d);set(K.G,all);return d}
+  function updateGalleryItem(id,d){const all=getGallery();const i=all.findIndex(g=>g.id===id);if(i>-1){Object.assign(all[i],d);set(K.G,all)}}
+  function deleteGalleryItem(id){set(K.G,getGallery().filter(g=>g.id!==id))}
+
+  // ---- Leader Rotation Store ----
+  // Stores per-room the index into the sorted trainee list that will become leader next time
+  // Structure: { roomId: { leaderIdx: number, asstIdx: number } }
+  function getLeaderRotation(){return get(K.LR)||{}}
+  function setLeaderRotation(map){set(K.LR,map)}
+
+  initAuth();
+  return{getAuth,checkLogin,getTrainees,addTrainee,updateTrainee,deleteTrainee,
+    getRooms,addRoom,updateRoom,deleteRoom,
+    getAllocations,getActiveAlloc,saveAlloc,deleteAlloc,
+    getGallery,addGalleryItem,updateGalleryItem,deleteGalleryItem,
+    getLeaderRotation,setLeaderRotation};
+})();
+
+/* ===== LOCATIONS ===== */
+const LOCS=['Tamil Nadu','Kerala','Karnataka','Meghalaya','Assam','Jharkhand','West Bengal','Odisha','Manipur','Nagaland','Mizoram','Tripura','Sikkim','Arunachal Pradesh','Andhra Pradesh','Telangana','Maharashtra','Goa','Bihar','Uttar Pradesh','Other'];
+
+/* ===== ALLOCATION ALGORITHM (with Leader/Asst Rotation) ===== */
+/*
+  Rules:
+  1. Gender separation — boys rooms / girls rooms strictly
+  2. Location diversity — mix states per room using round-robin queue
+  3. No repeat room — trainee avoids previous room (penalty score)
+  4. Each room MUST have exactly 1 Leader (first slot) and 1 Asst. Leader (second slot)
+  5. Leader rotation — the NEXT person in the room becomes leader each allocation.
+     The rotation index is stored in DB.getLeaderRotation() per room.
+     After generating, the index is advanced by 2 (leader+asst skip 2 each time).
+*/
+function runAlloc(trainees,rooms,days){
+  function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+  function groupLoc(arr){const g={};arr.forEach(t=>{if(!g[t.fromLocation])g[t.fromLocation]=[];g[t.fromLocation].push(t)});return g}
+
+  // Build map: traineeId -> roomId from most-recent allocation
+  function getPrevRoomMap(){
+    const allocs=DB.getAllocations().sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+    const m={};if(!allocs.length)return m;
+    (allocs[0].allocations||[]).forEach(ra=>ra.assignedTrainees.forEach(t=>{m[t.id]=ra.room}));
+    return m;
+  }
+
+  // Assign trainees to rooms with location diversity & no-repeat penalty
+  function distribute(group,roomList,prevMap){
+    if(!group.length||!roomList.length)
+      return{allocs:roomList.map(r=>({room:r.id,roomNumber:r.roomNumber,roomName:r.roomName,capacity:r.capacity,genderType:r.genderType,assignedTrainees:[]})),allocated:0,unalloc:[]};
+
+    // Shuffle rooms each time so rotation starting point differs
+    const sRooms=shuffle(roomList);
+    const allocs=sRooms.map(r=>({
+      room:r.id,roomNumber:r.roomNumber,roomName:r.roomName,
+      capacity:r.capacity,genderType:r.genderType,assignedTrainees:[]
+    }));
+
+    // Build location-diversity queue (round-robin across states)
+    const locG=groupLoc(group);
+    const locs=Object.keys(locG);
+    const maxSz=Math.max(...locs.map(l=>locG[l].length));
+    const queue=[];
+    for(let i=0;i<maxSz;i++) locs.forEach(l=>{if(locG[l][i])queue.push(locG[l][i])});
+    const sq=shuffle(queue);
+
+    const assigned=new Set();
+    sq.forEach(t=>{
+      const prev=prevMap[t.id]||null;
+      let bestIdx=-1,bestScore=Infinity;
+      for(let ri=0;ri<allocs.length;ri++){
+        const rm=allocs[ri];
+        if(rm.assignedTrainees.length>=rm.capacity)continue;
+        // Penalty: same room as last time gets +1000
+        const score=(rm.room===prev?1000:0)+rm.assignedTrainees.length;
+        if(score<bestScore){bestScore=score;bestIdx=ri}
+      }
+      if(bestIdx>-1){
+        allocs[bestIdx].assignedTrainees.push({
+          id:t.id,name:t.name,fromLocation:t.fromLocation,gender:t.gender,role:'member'
+        });
+        assigned.add(t.id);
+      }
+    });
+    return{allocs,allocated:assigned.size,unalloc:sq.filter(t=>!assigned.has(t.id))};
+  }
+
+  // Assign Leader & Asst. Leader for each room using rotation index
+  function assignLeaders(allocs){
+    const rotation=DB.getLeaderRotation();   // { roomId: nextLeaderOffset }
+    const newRotation={...rotation};
+
+    allocs.forEach(ra=>{
+      const members=ra.assignedTrainees;
+      if(!members.length)return;
+
+      // Current rotation offset for this room (0-based, cycles over members.length)
+      const offset=rotation[ra.room]||0;
+      const n=members.length;
+
+      // Leader index = offset % n
+      const leaderIdx=offset%n;
+      // Asst leader = next person in the list (wraps around)
+      const asstIdx=(offset+1)%n;
+
+      members[leaderIdx].role='leader';
+      if(n>1) members[asstIdx].role='asst';
+
+      // Advance rotation by 2 for next time (next two people become leader/asst)
+      newRotation[ra.room]=(offset+2)%n;
+    });
+
+    DB.setLeaderRotation(newRotation);
+  }
+
+  const prevMap=getPrevRoomMap();
+  const boys=trainees.filter(t=>t.gender==='Boys'),girls=trainees.filter(t=>t.gender==='Girls');
+  const bR=rooms.filter(r=>r.genderType==='Boys'),gR=rooms.filter(r=>r.genderType==='Girls');
+  const bCap=bR.reduce((s,r)=>s+r.capacity,0),gCap=gR.reduce((s,r)=>s+r.capacity,0);
+  const warn=[];
+  if(boys.length>bCap) warn.push('⚠ '+boys.length+' boys but only '+bCap+' capacity in boys rooms.');
+  if(girls.length>gCap) warn.push('⚠ '+girls.length+' girls but only '+gCap+' capacity in girls rooms.');
+
+  const bRes=distribute(boys,bR,prevMap);
+  const gRes=distribute(girls,gR,prevMap);
+  const combined=[...bRes.allocs,...gRes.allocs];
+
+  // Assign leader/asst roles with rotation
+  assignLeaders(combined);
+
+  const aDate=new Date(),eDate=new Date();
+  eDate.setDate(eDate.getDate()+parseInt(days));
+  const tot=bRes.allocated+gRes.allocated,totCap=bCap+gCap;
+
+  return{
+    allocationDate:aDate.toISOString(),expiryDate:eDate.toISOString(),durationDays:parseInt(days),
+    allocations:combined,
+    totalTraineesAllocated:tot,
+    totalRoomsUsed:combined.filter(a=>a.assignedTrainees.length>0).length,
+    boysAllocated:bRes.allocated,girlsAllocated:gRes.allocated,
+    unallocatedBoys:bRes.unalloc,unallocatedGirls:gRes.unalloc,warnings:warn,
+    statistics:{totalTrainees:trainees.length,totalRooms:rooms.length,totalCapacity:totCap,
+      utilizationRate:totCap>0?((tot/totCap)*100).toFixed(1)+'%':'0%'}
+  };
+}
+</script>
+<script>
+/* ===== NOTIFICATION ===== */
+function showNotif(msg,type='success',ms=4200){
+  const c=document.getElementById('notifContainer');if(!c)return;
+  const el=document.createElement('div');
+  const icons={success:'✔',error:'✖',warning:'⚠',info:'ℹ'};
+  el.className='notif-bar notif-'+type;
+  el.innerHTML='<span>'+icons[type]+'</span><span style="flex:1">'+msg+'</span><button class="notif-x" onclick="this.parentElement.remove()">×</button>';
+  c.appendChild(el);
+  if(ms>0)setTimeout(()=>{if(el.parentNode)el.remove()},ms);
+}
+
+/* ===== MODAL ===== */
+let _mods=[];
+function _makeModal(id,title,bodyHTML,size='md'){
+  closeModal(id);
+  const ov=document.createElement('div');
+  ov.id='modal_'+id;ov.className='modal-overlay';
+  ov.innerHTML='<div class="modal-box modal-'+size+'"><div class="modal-head"><span class="modal-title">'+title+'</span>'
+    +'<button class="modal-close-btn" id="mc_'+id+'">×</button></div>'
+    +'<div class="modal-body">'+bodyHTML+'</div></div>';
+  ov.addEventListener('click',e=>{if(e.target===ov)closeModal(id)});
+  document.getElementById('modalRoot').appendChild(ov);
+  ov.querySelector('#mc_'+id).addEventListener('click',()=>closeModal(id));
+  _mods.push(id);document.body.style.overflow='hidden';
+  return ov;
+}
+function closeModal(id){const el=document.getElementById('modal_'+id);if(el){el.remove();_mods=_mods.filter(x=>x!==id)}if(!_mods.length)document.body.style.overflow=''}
+function closeAllModals(){[..._mods].forEach(closeModal)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&_mods.length)closeModal(_mods[_mods.length-1])});
+
+function showConfirm(title,msg,label,onYes){
+  const id='c'+Date.now();
+  const ov=_makeModal(id,title,'<p class="confirm-msg">'+msg+'</p>','sm');
+  const foot=document.createElement('div');
+  foot.className='modal-footer';
+  foot.innerHTML='<button class="btn btn-secondary" id="cno">Cancel</button>'
+    +'<button class="btn btn-danger" id="cyes">'+label+'</button>';
+  ov.querySelector('.modal-body').appendChild(foot);
+  ov.querySelector('#cno').addEventListener('click',()=>closeModal(id));
+  ov.querySelector('#cyes').addEventListener('click',()=>{closeModal(id);onYes()});
+}
+
+/* ===== RADIO HIGHLIGHT ===== */
+function setupRadios(container,name){
+  container.querySelectorAll('input[name="'+name+'"]').forEach(r=>{
+    r.addEventListener('change',()=>{
+      container.querySelectorAll('.radio-opt').forEach(l=>{
+        l.classList.remove('sel-boys','sel-girls');
+        const ri=l.querySelector('input[type=radio]');
+        if(ri&&ri.checked)l.classList.add(ri.value==='Boys'?'sel-boys':'sel-girls');
+      });
+    });
+  });
+}
+
+/* ===== RENDER HELPERS ===== */
+function roleBadge(role){
+  if(role==='leader') return '<span class="role-badge role-leader">⭐ Leader</span>';
+  if(role==='asst')   return '<span class="role-badge role-asst">🔵 Asst. Leader</span>';
+  return '';
+}
+
+function renderRoomCards(allocs){
+  if(!allocs||!allocs.length)return'<div class="empty-state" style="margin:0"><div class="empty-icon">🚪</div><p style="color:var(--slate)">No rooms in this category.</p></div>';
+  return allocs.map(ra=>{
+    const isBoys=ra.genderType==='Boys',pct=ra.capacity>0?Math.round(ra.assignedTrainees.length/ra.capacity*100):0;
+    const pc=pct>=90?'#ef4444':pct>=70?'#f59e0b':'#10b981';
+    const byLoc={};ra.assignedTrainees.forEach(t=>{if(!byLoc[t.fromLocation])byLoc[t.fromLocation]=0;byLoc[t.fromLocation]++});
+    const chips=Object.entries(byLoc).map(([l,n])=>'<span class="loc-chip">'+l+'<span class="lcc">'+n+'</span></span>').join('');
+
+    // Identify leader and asst for the quick strip
+    const leaderT=ra.assignedTrainees.find(t=>t.role==='leader');
+    const asstT=ra.assignedTrainees.find(t=>t.role==='asst');
+    const leaderStrip=(leaderT||asstT)?
+      '<div class="rc-leaders">'
+      +(leaderT?'<div class="rc-leader-item"><span class="role-badge role-leader">⭐ Leader</span> '+leaderT.name+'</div>':'')
+      +(asstT?'<div class="rc-leader-item"><span class="role-badge role-asst">🔵 Asst.</span> '+asstT.name+'</div>':'')
+      +'</div>':'';
+
+    const rows=ra.assignedTrainees.map((t,i)=>{
+      const trClass=t.role==='leader'?'tr-leader':t.role==='asst'?'tr-asst':'';
+      return'<tr class="'+trClass+'">'
+        +'<td class="td-num">'+(i+1)+'</td>'
+        +'<td class="td-name-cell">'+t.name+roleBadge(t.role)+'</td>'
+        +'<td><span class="loc-badge">'+t.fromLocation+'</span></td>'
+        +'</tr>';
+    }).join('');
+
+    return'<div class="room-card '+(isBoys?'rc-boys':'rc-girls')+'">'
+      +'<div class="rc-head" onclick="const b=this.nextElementSibling,tog=this.querySelector(\'.rc-toggle\');b.style.display=b.style.display===\'none\'?\'block\':\'none\';tog.textContent=b.style.display===\'none\'?\'▼\':\'▲\'">'
+      +'<div class="rc-left"><span class="gender-badge '+(isBoys?'gb-boys':'gb-girls')+'">'+(isBoys?'🧑 Boys':'👩 Girls')+'</span>'
+      +'<span class="rc-name">Room '+ra.roomNumber+'<span class="rc-code">'+ra.roomName+'</span></span></div>'
+      +'<div class="rc-right"><span class="occ-text">'+ra.assignedTrainees.length+'/'+ra.capacity+'</span>'
+      +'<div class="prog-bar"><div class="prog-fill" style="width:'+pct+'%;background:'+pc+'"></div></div>'
+      +'<span style="font-size:.72rem;color:var(--slate)">'+pct+'%</span><span class="rc-toggle">▲</span></div></div>'
+      +'<div class="rc-body">'
+      +leaderStrip
+      +(ra.assignedTrainees.length===0
+        ?'<p class="rc-empty">No trainees assigned.</p>'
+        :'<table class="t-table"><thead><tr><th>#</th><th>Name &amp; Role</th><th>From</th></tr></thead><tbody>'+rows+'</tbody></table>'
+        +(chips?'<div class="loc-chips">'+chips+'</div>':''))
+      +'</div></div>';
+  }).join('');
+}
+
+function buildTraineeRows(list){
+  if(!list.length)return'<tr><td colspan="4" style="text-align:center;color:var(--slate);padding:1.2rem">No trainees match.</td></tr>';
+  return list.map((t,i)=>{
+    const trClass=t.role==='leader'?'tr-leader':t.role==='asst'?'tr-asst':'';
+    return'<tr class="'+trClass+'">'
+      +'<td class="td-num">'+(i+1)+'</td>'
+      +'<td class="td-name-cell">'+t.name+roleBadge(t.role)+'</td>'
+      +'<td><span class="loc-badge">'+t.fromLocation+'</span></td>'
+      +'<td class="td-acts"><button class="btn btn-edit btn-sm" data-edit-trainee="'+t.id+'">✏ Edit</button>'
+      +'<button class="btn btn-del btn-sm" data-del-trainee="'+t.id+'" data-del-name="'+t.name+'">🗑 Del</button></td></tr>';
+  }).join('');
+}
+
+function buildTraineePanel(list,gender){
+  // Enrich list with role info from current active allocation
+  const alloc=DB.getActiveAlloc();
+  const roleMap={};
+  if(alloc){
+    alloc.allocations.forEach(ra=>ra.assignedTrainees.forEach(t=>{if(t.role&&t.role!=='member')roleMap[t.id]=t.role}));
+  }
+  const enriched=list.map(t=>({...t,role:roleMap[t.id]||''}));
+
+  const isBoys=gender==='Boys',locs=[...new Set(list.map(t=>t.fromLocation))].sort();
+  return'<div class="t-panel '+(isBoys?'tp-boys':'tp-girls')+'">'
+    +'<div class="tp-head"><div class="tp-title"><span>'+(isBoys?'🧑':'👩')+'</span><h2>'+gender+' Trainees</h2>'
+    +'<span class="tp-count">'+list.length+'</span></div></div>'
+    +'<div class="tp-filters">'
+    +'<input class="filter-input" type="text" placeholder="Search..." id="ts_'+gender+'" oninput="filterTbl(\''+gender+'\')">'
+    +'<select class="filter-sel" id="tl_'+gender+'" onchange="filterTbl(\''+gender+'\')">'
+    +'<option value="">All Locations</option>'+locs.map(l=>'<option value="'+l+'">'+l+'</option>').join('')
+    +'</select></div>'
+    +(list.length===0?'<div class="tp-empty"><span>'+(isBoys?'🧑':'👩')+'</span><p>No '+gender.toLowerCase()+' trainees yet.</p></div>'
+      :'<div class="tbl-scroll"><table class="data-tbl"><thead><tr><th>#</th><th>Name</th><th>Location</th><th>Actions</th></tr></thead>'
+      +'<tbody id="tbody_'+gender+'">'+buildTraineeRows(enriched)+'</tbody></table></div>')
+    +'</div>';
+}
+
+function filterTbl(gender){
+  const s=document.getElementById('ts_'+gender)?.value.toLowerCase()||'';
+  const l=document.getElementById('tl_'+gender)?.value||'';
+  // Enrich with roles from active allocation
+  const alloc=DB.getActiveAlloc();
+  const roleMap={};
+  if(alloc) alloc.allocations.forEach(ra=>ra.assignedTrainees.forEach(t=>{if(t.role&&t.role!=='member')roleMap[t.id]=t.role}));
+  const f=DB.getTrainees()
+    .filter(t=>t.gender===gender&&(!s||t.name.toLowerCase().includes(s))&&(!l||t.fromLocation===l))
+    .map(t=>({...t,role:roleMap[t.id]||''}));
+  const b=document.getElementById('tbody_'+gender);if(b)b.innerHTML=buildTraineeRows(f);
+}
+
+function buildRoomCard(r){
+  const isBoys=r.genderType==='Boys';
+  return'<div class="rmc '+(isBoys?'rmc-boys':'rmc-girls')+'">'
+    +'<div class="rmc-top"><div class="rmc-info"><div class="rmc-badge '+(isBoys?'gb-boys':'gb-girls')+'">'+(isBoys?'🧑 Boys':'👩 Girls')+'</div>'
+    +'<div class="rmc-num">Room '+r.roomNumber+'</div><div class="rmc-name">'+r.roomName+'</div></div>'
+    +'<div class="rmc-cap"><span class="rmc-cap-val">'+r.capacity+'</span><span class="rmc-cap-lbl">Capacity</span></div></div>'
+    +'<div class="rmc-acts"><button class="btn btn-edit btn-sm" data-edit-room="'+r.id+'">✏ Edit</button>'
+    +'<button class="btn btn-del btn-sm" data-del-room="'+r.id+'" data-del-rnum="'+r.roomNumber+'">🗑 Delete</button></div></div>';
+}
+
+function buildGalCards(imgs,filter){
+  const list=filter==='all'?imgs:imgs.filter(i=>i.category===filter);
+  if(!list.length)return'<p style="text-align:center;color:var(--slate);padding:2rem;grid-column:1/-1">No photos here yet.</p>';
+  return list.map((img,idx)=>'<div class="gal-card" data-gal-idx="'+idx+'" data-gal-filter="'+filter+'">'
+    +'<div class="gal-img-wrap">'+(img.imageData?'<img class="gal-img" src="'+img.imageData+'" alt="'+img.title+'" loading="lazy"/>':'<div class="gal-placeholder">🖼</div>')
+    +'<div class="gal-overlay"><span class="gal-zoom">🔍</span></div></div>'
+    +'<div class="gal-info"><div class="gal-title">'+img.title+'</div>'+(img.caption?'<div class="gal-cap">'+img.caption+'</div>':'')
+    +'<span class="gal-cat-badge">'+img.category+'</span></div></div>').join('');
+}
+
+function buildGalAdminCard(img){
+  return'<div class="gac"><div class="gac-img-wrap">'
+    +(img.imageData?'<img class="gac-img" src="'+img.imageData+'" alt="'+img.title+'"/>':'<div class="gal-placeholder">🖼</div>')
+    +'<div class="gac-acts"><button class="btn btn-edit btn-sm" data-edit-gal="'+img.id+'">✏</button>'
+    +'<button class="btn btn-del btn-sm" data-del-gal="'+img.id+'">🗑</button></div></div>'
+    +'<div class="gac-info"><div class="gac-title">'+img.title+'</div><div class="gac-cat">'+img.category+'</div></div></div>';
+}
+
+function openLightbox(imgs,start){
+  let cur=start;
+  function render(){
+    const img=imgs[cur];
+    document.getElementById('lightboxRoot').innerHTML='<div class="lightbox-ov" id="lbOv" onclick="if(event.target===this)closeLB()">'
+      +'<button class="lb-close" onclick="closeLB()">×</button>'
+      +'<button class="lb-prev" onclick="moveLB(-1)">‹</button>'
+      +'<div class="lb-box">'+(img.imageData?'<img class="lb-img" src="'+img.imageData+'" alt="'+img.title+'"/>':'<div style="width:400px;height:280px;background:#333;display:flex;align-items:center;justify-content:center;font-size:3rem;border-radius:8px">🖼</div>')
+      +'<div class="lb-cap"><h3>'+img.title+'</h3>'+(img.caption?'<p>'+img.caption+'</p>':'')+'<span class="lb-counter">'+(cur+1)+'/'+imgs.length+'</span></div>'
+      +'</div><button class="lb-next" onclick="moveLB(1)">›</button></div>';
+  }
+  window.moveLB=dir=>{cur=(cur+dir+imgs.length)%imgs.length;render()};
+  window.closeLB=()=>{document.getElementById('lightboxRoot').innerHTML='';document.removeEventListener('keydown',kbLB)};
+  const kbLB=e=>{if(e.key==='ArrowRight')moveLB(1);else if(e.key==='ArrowLeft')moveLB(-1);else if(e.key==='Escape')closeLB()};
+  document.addEventListener('keydown',kbLB);render();
+}
+</script>
+<script>
+/* ===== PDF DOWNLOAD — dormitory list style ===== */
+function downloadPDF(allocId){
+  const alloc=allocId?DB.getAllocations().find(a=>a.id===allocId):DB.getActiveAlloc();
+  if(!alloc){showNotif('No allocation to download.','warning');return;}
+  try{
+    const {jsPDF}=window.jspdf;
+    const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+    const pw=doc.internal.pageSize.getWidth(),ph=doc.internal.pageSize.getHeight();
+
+    /* ---- Header bar ---- */
+    doc.setFillColor(10,25,41);doc.rect(0,0,pw,18,'F');
+    doc.setFillColor(26,58,92);doc.rect(0,18,pw,10,'F');
+    // Left text
+    doc.setTextColor(255,255,255);doc.setFontSize(9);doc.setFont('helvetica','bold');
+    doc.text('DON BOSCO SKILL MISSION',8,8);
+    doc.setFontSize(7);doc.setFont('helvetica','normal');
+    doc.text('Bengaluru Hostel',8,13.5);
+    // Center title
+    doc.setFontSize(22);doc.setFont('helvetica','bold');
+    doc.setTextColor(251,191,36);
+    doc.text('DORMITORY LIST',pw/2,12,{align:'center'});
+    // Right dates
+    const aDate=new Date(alloc.allocationDate||alloc.createdAt);
+    const eDate=new Date(alloc.expiryDate);
+    const fmt=d=>d.toLocaleDateString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric'}).replace(/\//g,'.');
+    doc.setFontSize(9);doc.setFont('helvetica','bold');doc.setTextColor(255,255,255);
+    doc.text(fmt(aDate)+' – '+fmt(eDate),pw-8,8,{align:'right'});
+    // Subtitle bar
+    doc.setFontSize(8.5);doc.setFont('helvetica','normal');doc.setTextColor(200,220,255);
+    doc.text('Room Allocation Report  |  Total: '+alloc.totalTraineesAllocated+' Trainees  |  Rooms: '+alloc.totalRoomsUsed,pw/2,24,{align:'center'});
+
+    /* ---- Summary line ---- */
+    doc.setFillColor(241,245,249);doc.rect(0,28,pw,8,'F');
+    doc.setFontSize(8);doc.setFont('helvetica','bold');doc.setTextColor(26,58,92);
+    const sItems=[
+      ['🧑 Boys:',String(alloc.boysAllocated)],['👩 Girls:',String(alloc.girlsAllocated)],
+      ['🚪 Rooms:',String(alloc.totalRoomsUsed)],['📅 Duration:',alloc.durationDays+' days'],
+      ['📊 Utilization:',alloc.statistics?.utilizationRate||'—']
+    ];
+    const sw=(pw-16)/sItems.length;
+    sItems.forEach(([k,v],i)=>{
+      const x=8+i*sw+sw/2;
+      doc.setFont('helvetica','bold');doc.text(k,x-1,32.5,{align:'right'});
+      doc.setFont('helvetica','normal');doc.setTextColor(239,68,68);
+      doc.text(' '+v,x,32.5);doc.setTextColor(26,58,92);
+    });
+
+    /* ---- Room cards in columns ---- */
+    const allAllocs=alloc.allocations||[];
+    const boysAllocs=allAllocs.filter(a=>a.genderType==='Boys');
+    const girlsAllocs=allAllocs.filter(a=>a.genderType==='Girls');
+    const colW=(pw-14)/3;const startY=40;
+    let cols=[[],[],[]];// 3 columns
+
+    // distribute rooms across columns evenly by count
+    [...girlsAllocs,...boysAllocs].forEach((ra,i)=>cols[i%3].push(ra));
+
+    const NAVY=[26,58,92],GIRLS_C=[157,23,77],BOYS_C=[30,64,175],LIGHT=[241,245,249];
+    const BOYS_BG=[219,234,254],GIRLS_BG=[252,231,243];
+
+    let maxColH=startY;
+    cols.forEach((col,ci)=>{
+      let y=startY;const x=7+ci*(colW+2);
+      col.forEach(ra=>{
+        const isBoys=ra.genderType==='Boys';
+        const headerC=isBoys?BOYS_C:GIRLS_C;
+        const bgC=isBoys?BOYS_BG:GIRLS_BG;
+        const rowH=5.5;const hdrH=8;
+        const blockH=hdrH+ra.assignedTrainees.length*rowH+3;
+        if(y+blockH>ph-12){// next page
+          doc.addPage();y=startY;
+        }
+        // Room header
+        doc.setFillColor(...headerC);doc.roundedRect(x,y,colW,hdrH,.8,.8,'F');
+        doc.setTextColor(255,255,255);doc.setFontSize(8.5);doc.setFont('helvetica','bold');
+        doc.text('Room '+ra.roomNumber+' ('+ra.genderType+') — '+ra.roomName,x+2,y+4);
+        doc.setFontSize(7.5);
+        doc.text(ra.assignedTrainees.length+'/'+ra.capacity,x+colW-2,y+4,{align:'right'});
+        // Occupancy mini-bar
+        const barW=colW-4,barH=1.8,barY=y+hdrH-2.5;
+        doc.setFillColor(255,255,255,80);doc.rect(x+2,barY,barW,barH,'F');
+        const fillW=ra.capacity>0?(ra.assignedTrainees.length/ra.capacity)*barW:0;
+        const fillC=ra.assignedTrainees.length>=ra.capacity?[239,68,68]:[16,185,129];
+        doc.setFillColor(...fillC);doc.rect(x+2,barY,fillW,barH,'F');
+        y+=hdrH;
+        // Trainee rows
+        ra.assignedTrainees.forEach((t,idx)=>{
+          if(idx%2===0){doc.setFillColor(...bgC);doc.rect(x,y,colW,rowH,'F')}
+          // Highlight leader row with gold, asst with blue
+          if(t.role==='leader'){doc.setFillColor(254,243,199);doc.rect(x,y,colW,rowH,'F')}
+          else if(t.role==='asst'){doc.setFillColor(219,234,254);doc.rect(x,y,colW,rowH,'F')}
+          doc.setTextColor(30,41,59);doc.setFontSize(7);doc.setFont('helvetica','normal');
+          const num=String(idx+1).padStart(2,'0')+'.';
+          doc.setFont('helvetica','bold');doc.setTextColor(...headerC);
+          doc.text(num,x+1.5,y+3.8);
+          // Name with role tag
+          doc.setFont(t.role==='leader'||t.role==='asst'?'helvetica':'helvetica','normal');
+          doc.setTextColor(30,41,59);
+          if(t.role==='leader'){doc.setFont('helvetica','bold');doc.setTextColor(180,83,9)}
+          else if(t.role==='asst'){doc.setFont('helvetica','bold');doc.setTextColor(29,78,216)}
+          const maxNW=colW-22;let nm=t.name;
+          while(doc.getTextWidth(nm)>maxNW&&nm.length>4)nm=nm.slice(0,-1);
+          if(nm!==t.name)nm+='..';
+          doc.text(nm,x+8,y+3.8);
+          // Role tag
+          if(t.role==='leader'){
+            doc.setFillColor(245,158,11);doc.roundedRect(x+colW-17,y+1,14,3,.5,.5,'F');
+            doc.setTextColor(255,255,255);doc.setFontSize(5.5);doc.setFont('helvetica','bold');
+            doc.text('LEADER',x+colW-10,y+3.5,{align:'center'});
+          } else if(t.role==='asst'){
+            doc.setFillColor(59,130,246);doc.roundedRect(x+colW-15,y+1,13,3,.5,.5,'F');
+            doc.setTextColor(255,255,255);doc.setFontSize(5.5);doc.setFont('helvetica','bold');
+            doc.text('ASST',x+colW-8.5,y+3.5,{align:'center'});
+          } else {
+            doc.setTextColor(100,116,139);doc.setFontSize(6.2);doc.setFont('helvetica','normal');
+            doc.text('['+t.fromLocation+']',x+colW-1.5,y+3.8,{align:'right'});
+          }
+          y+=rowH;
+        });
+        if(ra.assignedTrainees.length===0){
+          doc.setTextColor(148,163,184);doc.setFontSize(7);doc.setFont('helvetica','italic');
+          doc.text('No trainees assigned',x+2,y+3);y+=rowH;
+        }
+        y+=3;// gap between rooms
+      });
+      if(y>maxColH)maxColH=y;
+    });
+
+    /* ---- Summary box bottom-right ---- */
+    const sbX=pw-40,sbY=ph-30,sbW=37,sbH=27;
+    doc.setFillColor(251,191,36);doc.roundedRect(sbX,sbY,sbW,sbH,1,1,'F');
+    doc.setTextColor(15,25,41);doc.setFontSize(9);doc.setFont('helvetica','bold');
+    doc.text('Summary',sbX+sbW/2,sbY+6,{align:'center'});
+    doc.setFontSize(8);
+    doc.text('Girls – '+alloc.girlsAllocated,sbX+sbW/2,sbY+12,{align:'center'});
+    doc.text('Boys – '+alloc.boysAllocated,sbX+sbW/2,sbY+18,{align:'center'});
+    doc.setFillColor(26,58,92);doc.roundedRect(sbX+2,sbY+21,sbW-4,5,.5,.5,'F');
+    doc.setTextColor(255,255,255);doc.setFontSize(8.5);
+    doc.text('TOTAL – '+alloc.totalTraineesAllocated,sbX+sbW/2,sbY+24.5,{align:'center'});
+
+    /* ---- Footer ---- */
+    const tp=doc.getNumberOfPages();
+    for(let i=1;i<=tp;i++){
+      doc.setPage(i);
+      doc.setFillColor(10,25,41);doc.rect(0,ph-8,pw,8,'F');
+      doc.setTextColor(150,180,220);doc.setFontSize(6.5);doc.setFont('helvetica','normal');
+      doc.text('DBSM Bengaluru Hostel Management System  |  Generated: '+new Date().toLocaleString('en-IN')+'  |  Page '+i+' of '+tp,pw/2,ph-2.5,{align:'center'});
+    }
+
+    doc.save('DBSM_Dormitory_List_'+new Date().toISOString().split('T')[0]+'.pdf');
+    showNotif('PDF downloaded!','success');
+  }catch(e){showNotif('PDF error: '+e.message,'error');console.error(e)}
+}
+
+/* ===== EXCEL DOWNLOAD ===== */
+function downloadExcel(allocId){
+  const alloc=allocId?DB.getAllocations().find(a=>a.id===allocId):DB.getActiveAlloc();
+  if(!alloc){showNotif('No allocation to download.','warning');return;}
+  try{
+    const wb=XLSX.utils.book_new();
+    const sum=[['DBSM Bengaluru — Dormitory List','','',''],
+      ['Allocation Date',new Date(alloc.allocationDate||alloc.createdAt).toLocaleDateString('en-IN'),'Valid Until',new Date(alloc.expiryDate).toLocaleDateString('en-IN')],
+      ['Duration',alloc.durationDays+' Days','Utilization',alloc.statistics?.utilizationRate||'—'],
+      ['Total Trainees',alloc.totalTraineesAllocated,'Rooms Used',alloc.totalRoomsUsed],
+      ['Boys',alloc.boysAllocated,'Girls',alloc.girlsAllocated]];
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(sum),'Summary');
+    function mkSheet(list,name){
+      const data=[['Room No.','Room Name','Gender','Capacity','Occupied','#','Trainee Name','Location']];
+      list.forEach(ra=>{
+        if(!ra.assignedTrainees.length){data.push([ra.roomNumber,ra.roomName,ra.genderType,ra.capacity,0,'—','—','—']);return}
+        ra.assignedTrainees.forEach((t,i)=>data.push([i===0?ra.roomNumber:'',i===0?ra.roomName:'',i===0?ra.genderType:'',i===0?ra.capacity:'',i===0?ra.assignedTrainees.length:'',i+1,t.name,t.fromLocation]));
+        data.push([]);
+      });
+      XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(data),name);
+    }
+    mkSheet(alloc.allocations.filter(a=>a.genderType==='Boys'),'Boys Allocation');
+    mkSheet(alloc.allocations.filter(a=>a.genderType==='Girls'),'Girls Allocation');
+    XLSX.writeFile(wb,'DBSM_Dormitory_'+new Date().toISOString().split('T')[0]+'.xlsx');
+    showNotif('Excel downloaded!','success');
+  }catch(e){showNotif('Excel error: '+e.message,'error')}
+}
+</script>
+<script>
+/* ===== GALLERY & FORM ACTIONS ===== */
+let _pendingImg=null;
+function openGalleryUpload(file){
+  const reader=new FileReader();
+  reader.onload=e=>{
+    _pendingImg=e.target.result;
+    const ov=_makeModal('galUp','📷 Upload Image',
+      '<div style="text-align:center;margin-bottom:1rem"><img src="'+e.target.result+'" style="max-height:160px;border-radius:8px;object-fit:contain"/></div>'
+      +'<div class="form-group"><label class="form-label">Title *</label><input id="gf_t" class="form-input" type="text" placeholder="Image title"/></div>'
+      +'<div class="form-group"><label class="form-label">Caption</label><input id="gf_c" class="form-input" type="text" placeholder="Optional caption"/></div>'
+      +'<div class="form-group"><label class="form-label">Category</label>'
+      +'<select id="gf_cat" class="form-input"><option value="other">Other</option><option value="hostel">Hostel</option><option value="event">Event</option><option value="facilities">Facilities</option><option value="activities">Activities</option></select></div>','md');
+    const foot=document.createElement('div');foot.className='modal-footer';
+    foot.innerHTML='<button class="btn btn-secondary" id="gupCancel">Cancel</button><button class="btn btn-primary" id="gupSave">Upload</button>';
+    ov.querySelector('.modal-body').appendChild(foot);
+    ov.querySelector('#gupCancel').addEventListener('click',()=>{closeModal('galUp');_pendingImg=null});
+    ov.querySelector('#gupSave').addEventListener('click',()=>{
+      const title=ov.querySelector('#gf_t').value.trim();
+      if(!title){showNotif('Title required','error');return}
+      DB.addGalleryItem({title,caption:ov.querySelector('#gf_c').value.trim(),category:ov.querySelector('#gf_cat').value,imageData:_pendingImg});
+      _pendingImg=null;showNotif('Image uploaded!','success');closeModal('galUp');APP.go('admin-gallery');
+    });
+    setTimeout(()=>ov.querySelector('#gf_t')?.focus(),100);
+  };
+  reader.readAsDataURL(file);
+}
+
+function doEditGallery(id){
+  const img=DB.getGallery().find(g=>g.id===id);if(!img)return;
+  const ov=_makeModal('galEd','✏ Edit Image',
+    (img.imageData?'<div style="text-align:center;margin-bottom:1rem"><img src="'+img.imageData+'" style="max-height:120px;border-radius:8px;object-fit:contain"/></div>':'')
+    +'<div class="form-group"><label class="form-label">Title *</label><input id="ge_t" class="form-input" type="text" value="'+img.title+'"/></div>'
+    +'<div class="form-group"><label class="form-label">Caption</label><input id="ge_c" class="form-input" type="text" value="'+(img.caption||'')+'"/></div>'
+    +'<div class="form-group"><label class="form-label">Category</label><select id="ge_cat" class="form-input">'
+    +['other','hostel','event','facilities','activities'].map(c=>'<option value="'+c+'"'+(img.category===c?' selected':'')+'>'+c+'</option>').join('')
+    +'</select></div>','md');
+  const foot=document.createElement('div');foot.className='modal-footer';
+  foot.innerHTML='<button class="btn btn-secondary" id="gedCancel">Cancel</button><button class="btn btn-primary" id="gedSave">Save</button>';
+  ov.querySelector('.modal-body').appendChild(foot);
+  ov.querySelector('#gedCancel').addEventListener('click',()=>closeModal('galEd'));
+  ov.querySelector('#gedSave').addEventListener('click',()=>{
+    const t=ov.querySelector('#ge_t').value.trim();if(!t){showNotif('Title required','error');return}
+    DB.updateGalleryItem(id,{title:t,caption:ov.querySelector('#ge_c').value.trim(),category:ov.querySelector('#ge_cat').value});
+    showNotif('Image updated!','success');closeModal('galEd');APP.go('admin-gallery');
+  });
+}
+
+function doAddTrainee(gender){
+  const g=gender||'Boys';
+  const ov=_makeModal('tmAdd','+ Add '+g+' Trainee',
+    '<div class="form-group"><label class="form-label">Full Name *</label><input id="tf_n" class="form-input" type="text" placeholder="Full name"/></div>'
+    +'<div class="form-group"><label class="form-label">State *</label><select id="tf_l" class="form-input"><option value="">-- Select --</option>'+LOCS.map(l=>'<option value="'+l+'">'+l+'</option>').join('')+'</select></div>'
+    +'<div class="form-group"><label class="form-label">Gender *</label><div class="radio-group">'
+    +'<label class="radio-opt'+(g==='Boys'?' sel-boys':'')+'"><input type="radio" name="tf_g" value="Boys"'+(g==='Boys'?' checked':'')+'/> 🧑 Boys</label>'
+    +'<label class="radio-opt'+(g==='Girls'?' sel-girls':'')+'"><input type="radio" name="tf_g" value="Girls"'+(g==='Girls'?' checked':'')+'/> 👩 Girls</label></div></div>','sm');
+  const foot=document.createElement('div');foot.className='modal-footer';
+  foot.innerHTML='<button class="btn btn-secondary" id="taCancel">Cancel</button><button class="btn btn-primary" id="taSave">Add Trainee</button>';
+  ov.querySelector('.modal-body').appendChild(foot);
+  ov.querySelector('#taCancel').addEventListener('click',()=>closeModal('tmAdd'));
+  ov.querySelector('#taSave').addEventListener('click',()=>{
+    const n=ov.querySelector('#tf_n').value.trim(),l=ov.querySelector('#tf_l').value;
+    const gv=ov.querySelector('input[name="tf_g"]:checked')?.value;
+    if(!n||!l||!gv){showNotif('All fields required.','error');return}
+    DB.addTrainee({name:n,fromLocation:l,gender:gv});
+    showNotif(n+' added!','success');closeModal('tmAdd');APP.go('admin-trainees');
+  });
+  setupRadios(ov,'tf_g');
+  setTimeout(()=>ov.querySelector('#tf_n')?.focus(),80);
+}
+
+function doEditTrainee(id){
+  const t=DB.getTrainees().find(x=>x.id===id);if(!t)return;
+  const ov=_makeModal('tmEdit','✏ Edit Trainee',
+    '<div class="form-group"><label class="form-label">Full Name *</label><input id="tfe_n" class="form-input" type="text" value="'+t.name+'"/></div>'
+    +'<div class="form-group"><label class="form-label">State *</label><select id="tfe_l" class="form-input">'+LOCS.map(l=>'<option value="'+l+'"'+(t.fromLocation===l?' selected':'')+'>'+l+'</option>').join('')+'</select></div>'
+    +'<div class="form-group"><label class="form-label">Gender *</label><div class="radio-group">'
+    +'<label class="radio-opt'+(t.gender==='Boys'?' sel-boys':'')+'"><input type="radio" name="tfe_g" value="Boys"'+(t.gender==='Boys'?' checked':'')+'/> 🧑 Boys</label>'
+    +'<label class="radio-opt'+(t.gender==='Girls'?' sel-girls':'')+'"><input type="radio" name="tfe_g" value="Girls"'+(t.gender==='Girls'?' checked':'')+'/> 👩 Girls</label></div></div>','sm');
+  const foot=document.createElement('div');foot.className='modal-footer';
+  foot.innerHTML='<button class="btn btn-secondary" id="teCancel">Cancel</button><button class="btn btn-primary" id="teSave">Save</button>';
+  ov.querySelector('.modal-body').appendChild(foot);
+  ov.querySelector('#teCancel').addEventListener('click',()=>closeModal('tmEdit'));
+  ov.querySelector('#teSave').addEventListener('click',()=>{
+    const n=ov.querySelector('#tfe_n').value.trim(),l=ov.querySelector('#tfe_l').value;
+    const gv=ov.querySelector('input[name="tfe_g"]:checked')?.value;
+    if(!n||!l||!gv){showNotif('All fields required.','error');return}
+    DB.updateTrainee(id,{name:n,fromLocation:l,gender:gv});
+    showNotif(n+' updated!','success');closeModal('tmEdit');APP.go('admin-trainees');
+  });
+  setupRadios(ov,'tfe_g');
+}
+
+function doAddRoom(){
+  const ov=_makeModal('rmAdd','+ Add New Room',
+    '<div class="form-row"><div class="form-group"><label class="form-label">Room Number *</label><input id="rf_n" class="form-input" type="text" placeholder="e.g. 101"/></div>'
+    +'<div class="form-group"><label class="form-label">Room Name *</label><input id="rf_nm" class="form-input" type="text" placeholder="e.g. AAA"/></div></div>'
+    +'<div class="form-row"><div class="form-group"><label class="form-label">Capacity *</label><input id="rf_c" class="form-input" type="number" min="1" max="20" placeholder="e.g. 5"/></div>'
+    +'<div class="form-group"><label class="form-label">Gender *</label><div class="radio-group">'
+    +'<label class="radio-opt sel-boys"><input type="radio" name="rf_g" value="Boys" checked/> 🧑 Boys</label>'
+    +'<label class="radio-opt"><input type="radio" name="rf_g" value="Girls"/> 👩 Girls</label></div></div></div>','md');
+  const foot=document.createElement('div');foot.className='modal-footer';
+  foot.innerHTML='<button class="btn btn-secondary" id="raCancel">Cancel</button><button class="btn btn-primary" id="raSave">Add Room</button>';
+  ov.querySelector('.modal-body').appendChild(foot);
+  ov.querySelector('#raCancel').addEventListener('click',()=>closeModal('rmAdd'));
+  ov.querySelector('#raSave').addEventListener('click',()=>{
+    const n=ov.querySelector('#rf_n').value.trim(),nm=ov.querySelector('#rf_nm').value.trim();
+    const c=parseInt(ov.querySelector('#rf_c').value),g=ov.querySelector('input[name="rf_g"]:checked')?.value;
+    if(!n||!nm||!c||!g){showNotif('All fields required.','error');return}
+    if(c<1||c>20){showNotif('Capacity 1–20.','error');return}
+    try{DB.addRoom({roomNumber:n,roomName:nm,capacity:c,genderType:g});showNotif('Room '+n+' added!','success');closeModal('rmAdd');APP.go('admin-rooms')}
+    catch(e){showNotif(e.message,'error')}
+  });
+  setupRadios(ov,'rf_g');
+}
+
+function doEditRoom(id){
+  const r=DB.getRooms().find(x=>x.id===id);if(!r)return;
+  const ov=_makeModal('rmEdit','✏ Edit Room',
+    '<div class="form-row"><div class="form-group"><label class="form-label">Room Number *</label><input id="rfe_n" class="form-input" type="text" value="'+r.roomNumber+'"/></div>'
+    +'<div class="form-group"><label class="form-label">Room Name *</label><input id="rfe_nm" class="form-input" type="text" value="'+r.roomName+'"/></div></div>'
+    +'<div class="form-row"><div class="form-group"><label class="form-label">Capacity *</label><input id="rfe_c" class="form-input" type="number" min="1" max="20" value="'+r.capacity+'"/></div>'
+    +'<div class="form-group"><label class="form-label">Gender *</label><div class="radio-group">'
+    +'<label class="radio-opt'+(r.genderType==='Boys'?' sel-boys':'')+'"><input type="radio" name="rfe_g" value="Boys"'+(r.genderType==='Boys'?' checked':'')+'/> 🧑 Boys</label>'
+    +'<label class="radio-opt'+(r.genderType==='Girls'?' sel-girls':'')+'"><input type="radio" name="rfe_g" value="Girls"'+(r.genderType==='Girls'?' checked':'')+'/> 👩 Girls</label></div></div></div>','md');
+  const foot=document.createElement('div');foot.className='modal-footer';
+  foot.innerHTML='<button class="btn btn-secondary" id="reCancel">Cancel</button><button class="btn btn-primary" id="reSave">Save</button>';
+  ov.querySelector('.modal-body').appendChild(foot);
+  ov.querySelector('#reCancel').addEventListener('click',()=>closeModal('rmEdit'));
+  ov.querySelector('#reSave').addEventListener('click',()=>{
+    const n=ov.querySelector('#rfe_n').value.trim(),nm=ov.querySelector('#rfe_nm').value.trim();
+    const c=parseInt(ov.querySelector('#rfe_c').value),g=ov.querySelector('input[name="rfe_g"]:checked')?.value;
+    if(!n||!nm||!c||!g){showNotif('All fields required.','error');return}
+    DB.updateRoom(id,{roomNumber:n,roomName:nm,capacity:c,genderType:g});
+    showNotif('Room updated!','success');closeModal('rmEdit');APP.go('admin-rooms');
+  });
+  setupRadios(ov,'rfe_g');
+}
+</script>
+<script>
+/* ===== ALLOC MODAL ===== */
+function openAllocModal(){
+  const T=DB.getTrainees(),R=DB.getRooms();
+  const ov=_makeModal('allocM','⚡ Generate Room Allocation',
+    '<p class="alloc-desc">Creates a new automated room allocation for all trainees. Trainees will <strong>not</strong> be placed in the same room as last time.</p>'
+    +'<div class="form-group"><label class="form-label">Allocation duration (days) *</label>'
+    +'<div class="input-wrap"><span class="input-icon">📅</span>'
+    +'<input id="allocDays" class="form-input" type="number" placeholder="e.g. 14" min="1" max="365"/></div>'
+    +'<div class="form-hint">Enter 1 – 365 days</div></div>'
+    +'<div class="alloc-info-box">'
+    +'<div class="aii"><span>👥</span> '+T.length+' trainees (🧑 '+T.filter(t=>t.gender==='Boys').length+' boys · 👩 '+T.filter(t=>t.gender==='Girls').length+' girls)</div>'
+    +'<div class="aii"><span>🚪</span> '+R.length+' rooms (capacity: '+R.reduce((s,r)=>s+r.capacity,0)+')</div>'
+    +'<div class="aii"><span>🔄</span> Location diversity + no-repeat-room rule enabled</div></div>','sm');
+  const foot=document.createElement('div');foot.className='modal-footer';
+  foot.innerHTML='<button class="btn btn-secondary" id="acCancel">Cancel</button><button class="btn btn-generate" id="acGen">⚡ Generate Now</button>';
+  ov.querySelector('.modal-body').appendChild(foot);
+  ov.querySelector('#acCancel').addEventListener('click',()=>closeModal('allocM'));
+  ov.querySelector('#acGen').addEventListener('click',()=>{
+    const days=parseInt(ov.querySelector('#allocDays').value);
+    if(!days||days<1||days>365){showNotif('Enter 1–365 days.','warning');return}
+    if(!T.length){showNotif('Add trainees first.','error');return}
+    if(!R.length){showNotif('Add rooms first.','error');return}
+    const btn=ov.querySelector('#acGen');btn.disabled=true;btn.innerHTML='<span class="spinner"></span> Generating...';
+    setTimeout(()=>{
+      try{
+        const res=runAlloc(T,R,days);
+        DB.saveAlloc({allocationDate:res.allocationDate,expiryDate:res.expiryDate,durationDays:res.durationDays,
+          allocations:res.allocations,totalTraineesAllocated:res.totalTraineesAllocated,
+          totalRoomsUsed:res.totalRoomsUsed,boysAllocated:res.boysAllocated,girlsAllocated:res.girlsAllocated,
+          statistics:res.statistics,warnings:res.warnings,unallocatedBoys:res.unallocatedBoys,unallocatedGirls:res.unallocatedGirls});
+        closeModal('allocM');showNotif('Room allocation generated!','success');
+        // Show result modal
+        const warnH=res.warnings.length?'<div class="result-warn"><h4>⚠ Warnings</h4>'+res.warnings.map(w=>'<p>'+w+'</p>').join('')+'</div>':'';
+        const rv=_makeModal('allocR','✅ Allocation Generated!',
+          '<div class="result-success"><span>🎉</span> Room allocation is now live on the Home page!</div>'
+          +'<div class="result-stats">'
+          +'<div class="rs-card"><span class="rs-val">'+res.totalTraineesAllocated+'</span><span class="rs-lbl">Allocated</span></div>'
+          +'<div class="rs-card"><span class="rs-val">'+res.boysAllocated+'</span><span class="rs-lbl">Boys</span></div>'
+          +'<div class="rs-card"><span class="rs-val">'+res.girlsAllocated+'</span><span class="rs-lbl">Girls</span></div>'
+          +'<div class="rs-card"><span class="rs-val">'+res.totalRoomsUsed+'</span><span class="rs-lbl">Rooms</span></div>'
+          +'<div class="rs-card"><span class="rs-val">'+days+'</span><span class="rs-lbl">Days</span></div>'
+          +'<div class="rs-card"><span class="rs-val">'+res.statistics.utilizationRate+'</span><span class="rs-lbl">Utilization</span></div>'
+          +'</div>'+warnH,'md');
+        const rf=document.createElement('div');rf.className='modal-footer';
+        rf.innerHTML='<button class="btn btn-secondary" id="rvHome">View Home</button><button class="btn btn-pdf" id="rvPdf">📄 PDF</button><button class="btn btn-excel" id="rvXl">📊 Excel</button><button class="btn btn-primary" id="rvDone">Done</button>';
+        rv.querySelector('.modal-body').appendChild(rf);
+        rv.querySelector('#rvHome').addEventListener('click',()=>{closeModal('allocR');APP.go('home')});
+        rv.querySelector('#rvPdf').addEventListener('click',()=>downloadPDF());
+        rv.querySelector('#rvXl').addEventListener('click',()=>downloadExcel());
+        rv.querySelector('#rvDone').addEventListener('click',()=>{closeModal('allocR');APP.go('admin-dashboard')});
+      }catch(e){showNotif('Error: '+e.message,'error');btn.disabled=false;btn.innerHTML='⚡ Generate Now'}
+    },600);
+  });
+  setTimeout(()=>ov.querySelector('#allocDays')?.focus(),100);
+}
+</script>
+<script>
+/* ===== PAGE HTML BUILDERS ===== */
+function pgHome(){
+  const alloc=DB.getActiveAlloc();
+  if(!alloc){
+    return '<section class="hero-section"><div class="hero-decor"><span></span><span></span><span></span></div>'
+      +'<div class="hero-content container"><div class="hero-badge">🏠 Hostel Management System</div>'
+      +'<h1 class="hero-title">Room Allocation Display</h1>'
+      +'<p class="hero-sub">Current hostel room assignments — Don Bosco Skill Mission, Bengaluru</p></div></section>'
+      +'<div class="container" style="padding:3rem 1.5rem"><div class="empty-state">'
+      +'<div class="empty-icon">📋</div><h2 class="empty-title">No Active Allocation</h2>'
+      +'<p class="empty-msg">Room allocation has not been generated yet or has expired. Please contact the hostel warden.</p>'
+      +'<button class="btn btn-primary" data-page="admin-login">Admin Login →</button></div></div>';
+  }
+  const exp=new Date(alloc.expiryDate);
+  const daysLeft=Math.max(0,Math.ceil((exp-new Date())/(864e5)));
+  const urg=daysLeft<=2,wrn=daysLeft<=5;
+  return '<section class="hero-section"><div class="hero-decor"><span></span><span></span><span></span></div>'
+    +'<div class="hero-content container"><div class="hero-badge">🏠 Hostel Management System</div>'
+    +'<h1 class="hero-title">Dormitory List</h1>'
+    +'<p class="hero-sub">Current room assignments — Don Bosco Skill Mission, Bengaluru</p></div></section>'
+    +'<div class="stats-wrap"><div class="stats-grid">'
+    +'<div class="stat-card sc-blue"><span class="stat-icon">👥</span><div><span class="stat-val">'+alloc.totalTraineesAllocated+'</span><span class="stat-lbl">Total Allocated</span></div></div>'
+    +'<div class="stat-card sc-teal"><span class="stat-icon">🧑</span><div><span class="stat-val">'+alloc.boysAllocated+'</span><span class="stat-lbl">Boys</span></div></div>'
+    +'<div class="stat-card sc-pink"><span class="stat-icon">👩</span><div><span class="stat-val">'+alloc.girlsAllocated+'</span><span class="stat-lbl">Girls</span></div></div>'
+    +'<div class="stat-card sc-green"><span class="stat-icon">🚪</span><div><span class="stat-val">'+alloc.totalRoomsUsed+'</span><span class="stat-lbl">Rooms Used</span></div></div>'
+    +'</div></div>'
+    +'<div class="container"><div class="countdown-wrap">'
+    +'<div class="countdown-inner"><div class="cdown-left">'
+    +'<div class="cdown-title">'+(urg?'⚠ Expiring Soon!':'⏱ Next Rotation In')+'</div>'
+    +'<div class="cdown-subtitle">Valid until <strong>'+exp.toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'})+'</strong></div>'
+    +'<div class="timer-row">'
+    +'<div class="timer-blk'+(urg?' urgent':wrn?' warning':'')+'"><span class="timer-num" id="t_d">--</span><span class="timer-lbl">Days</span></div>'
+    +'<div class="timer-blk'+(urg?' urgent':wrn?' warning':'')+'"><span class="timer-num" id="t_h">--</span><span class="timer-lbl">Hours</span></div>'
+    +'<div class="timer-blk'+(urg?' urgent':wrn?' warning':'')+'"><span class="timer-num" id="t_m">--</span><span class="timer-lbl">Mins</span></div>'
+    +'<div class="timer-blk'+(urg?' urgent':wrn?' warning':'')+'"><span class="timer-num" id="t_s">--</span><span class="timer-lbl">Secs</span></div>'
+    +'</div></div>'
+    +'<div class="cdown-right"><div class="download-title">📥 Download Report</div>'
+    +'<div class="download-sub">Dormitory list style PDF or Excel</div>'
+    +'<div class="dl-btns"><button class="btn btn-pdf" id="btnDlPdf">📄 Download PDF</button><button class="btn btn-excel" id="btnDlXl">📊 Download Excel</button></div>'
+    +'</div></div></div></div>'
+    +'<div class="alloc-section"><div class="alloc-header">'
+    +'<div><div class="sec-title">Room Allocations</div>'
+    +'<div class="sec-sub">Generated on '+new Date(alloc.allocationDate||alloc.createdAt).toLocaleDateString('en-IN',{weekday:'short',year:'numeric',month:'long',day:'numeric'})+'</div></div></div>'
+    +'<div class="tabs-row" id="allocTabs">'
+    +'<button class="tab-btn active" data-tab="all">All ('+alloc.allocations.length+')</button>'
+    +'<button class="tab-btn" data-tab="Boys">Boys ('+alloc.allocations.filter(a=>a.genderType==='Boys').length+')</button>'
+    +'<button class="tab-btn" data-tab="Girls">Girls ('+alloc.allocations.filter(a=>a.genderType==='Girls').length+')</button>'
+    +'</div><div class="rooms-grid" id="roomsGrid">'+renderRoomCards(alloc.allocations)+'</div></div>';
+}
+
+function pgGallery(){
+  const imgs=DB.getGallery();
+  const cats=['all','hostel','event','facilities','activities','other'];
+  return'<section class="page-hero"><h1>📸 Photo Gallery</h1><p>Moments from our hostel life, events, and facilities</p></section>'
+    +'<div class="container"><div class="gallery-filter-row" id="galFilterRow">'
+    +cats.map(c=>'<button class="gf-btn'+(c==='all'?' active':'')+'" data-cat="'+c+'">'+c.charAt(0).toUpperCase()+c.slice(1)+'</button>').join('')
+    +'</div>'
+    +(imgs.length===0?'<div class="empty-state"><div class="empty-icon">📷</div><h2 class="empty-title">No Photos Yet</h2><p class="empty-msg">Gallery photos will appear once uploaded by the admin.</p></div>'
+      :'<div class="gallery-grid" id="galGrid">'+buildGalCards(imgs,'all')+'</div>')
+    +'</div>';
+}
+
+function pgAbout(){
+  return'<section class="page-hero"><h1>About DBSM Bengaluru</h1><p>Don Bosco Skill Mission — Shaping futures through vocational excellence since 1988</p></section>'
+    +'<div class="container"><section class="about-sec">'
+    +'<span class="sec-eyebrow">Our Mission</span><div class="sec-title">Empowering Youth Through Skills</div>'
+    +'<div class="about-mission-grid">'
+    +'<div><p class="about-p">Don Bosco Skill Mission (DBSM) Bengaluru is a premier vocational training centre run by the Salesians of Don Bosco. Our mission is to provide quality skill training and hostel accommodation to youth from economically weaker sections, particularly from rural and tribal communities across India.</p>'
+    +'<p class="about-p">The hostel serves as a safe, inclusive home for trainees from Tamil Nadu, Kerala, Karnataka, Meghalaya, Assam, Jharkhand, and more — creating a diverse, respectful living environment.</p></div>'
+    +'<div class="mission-stats"><div class="ms-card"><span class="ms-num">500+</span><span class="ms-lbl">Trainees/Year</span></div>'
+    +'<div class="ms-card"><span class="ms-num">15+</span><span class="ms-lbl">States</span></div>'
+    +'<div class="ms-card"><span class="ms-num">35+</span><span class="ms-lbl">Years</span></div>'
+    +'<div class="ms-card"><span class="ms-num">20+</span><span class="ms-lbl">Courses</span></div></div></div></section>'
+    +'<section class="about-sec bg-light"><span class="sec-eyebrow">Core Values</span><div class="sec-title ctr">Our Values</div><div class="values-grid">'
+    +[['📚','Education First','Quality skill training creating employment for youth from across India.'],
+      ['🤝','Community Living','Fostering unity among trainees from diverse backgrounds.'],
+      ['🛡️','Safe Environment','24/7 security ensuring safety of all residents.'],
+      ['🍽️','Nutritious Meals','Three balanced meals daily for all trainees.'],
+      ['💡','Holistic Growth','Nurturing discipline and leadership beyond technical skills.'],
+      ['🌍','Diversity','Welcoming trainees from all states across India.']]
+    .map(v=>'<div class="val-card"><div class="val-icon">'+v[0]+'</div><div class="val-title">'+v[1]+'</div><div class="val-desc">'+v[2]+'</div></div>').join('')+'</div></section>'
+    +'<section class="about-sec"><span class="sec-eyebrow">Facilities</span><div class="sec-title ctr">Hostel Facilities</div><div class="fac-grid">'
+    +[['🛏️','Furnished Rooms','Beds, storage & study desk'],['🚿','Bathrooms','With hot water'],
+      ['📶','Wi-Fi','Internet in common areas'],['📖','Study Hall','Quiet study room'],
+      ['⚽','Recreation','Indoor & outdoor games'],['🏥','Medical','First aid & clinic access'],
+      ['🧺','Laundry','Washing facilities'],['🅿️','Parking','Secure two-wheeler parking']]
+    .map(f=>'<div class="fac-item"><span class="fac-icon">'+f[0]+'</span><div><div class="fac-name">'+f[1]+'</div><div class="fac-detail">'+f[2]+'</div></div></div>').join('')+'</div></section>'
+    +'<section class="about-sec bg-light"><span class="sec-eyebrow">Guidelines</span><div class="sec-title ctr">Community Rules</div><ol class="rules-list">'
+    +['Follow hostel curfew timings strictly.',
+      'Respect fellow trainees and maintain harmony.',
+      'Keep rooms and common areas clean.',
+      'No smoking, alcohol, or substances on premises.',
+      'Visitors allowed only in designated areas.',
+      'Report maintenance issues to the warden.',
+      'Respect religious practices of all residents.',
+      'Mobile on silent during study and prayer hours.',
+      'Be present for morning assembly unless medically excused.']
+    .map((r,i)=>'<li class="rule-item"><span class="rule-num">'+String(i+1).padStart(2,'0')+'</span><span class="rule-txt">'+r+'</span></li>').join('')+'</ol></section>'
+    +'<section class="about-sec"><span class="sec-eyebrow">Smart System</span><div class="sec-title ctr">Allocation Algorithm</div><div class="ai-grid">'
+    +[['⚖️','Gender-Separated','Boys → boys rooms, Girls → girls rooms. Always.'],
+      ['🌏','Location Mixed','Trainees from different states mixed in each room.'],
+      ['🔄','No Repeat Rooms','Each new allocation moves trainees to different rooms.'],
+      ['📊','Capacity Managed','Rooms filled to exact capacity — no overcrowding.']]
+    .map(a=>'<div class="ai-card"><div class="ai-icon">'+a[0]+'</div><h3>'+a[1]+'</h3><p>'+a[2]+'</p></div>').join('')+'</div></section>'
+    +'<section class="about-sec"><div class="sec-title ctr">Get In Touch</div><div class="contact-grid">'
+    +'<div class="contact-item"><span class="contact-icon">📍</span><div><strong>Address</strong><p>Don Bosco Skill Mission<br/>Bengaluru, Karnataka, India</p></div></div>'
+    +'<div class="contact-item"><span class="contact-icon">🏠</span><div><strong>Warden Office</strong><p>Mon–Sat 8 AM – 6 PM</p></div></div>'
+    +'<div class="contact-item"><span class="contact-icon">🌐</span><div><strong>Organisation</strong><p>Salesians of Don Bosco<br/>Don Bosco India Network</p></div></div>'
+    +'</div></section></div>';
+}
+
+function pgAdminLogin(){
+  return'<div class="login-page"><div class="login-bg"><span></span><span></span><span></span></div>'
+    +'<div class="login-card"><div class="login-card-top">'
+    +'<div class="login-emblem"><span>DB</span></div>'
+    +'<h1>Admin Login</h1><p>DBSM Bengaluru — Hostel Warden Portal</p></div>'
+    +'<div class="login-form-area">'
+    +'<div id="loginAlert" style="display:none" class="alert alert-error"></div>'
+    +'<div class="form-group"><label class="form-label">Username</label>'
+    +'<div class="input-wrap"><span class="input-icon">👤</span>'
+    +'<input id="loginUser" class="form-input" type="text" placeholder="Enter username" autocomplete="username"/></div></div>'
+    +'<div class="form-group"><label class="form-label">Password</label>'
+    +'<div class="input-wrap"><span class="input-icon">🔒</span>'
+    +'<input id="loginPass" class="form-input" type="password" placeholder="Enter password" autocomplete="current-password"/>'
+    +'<button class="toggle-pass" id="passToggle" type="button">👁</button></div></div>'
+    +'<button class="btn btn-primary btn-login-submit" id="btnLoginSubmit" type="button">🔓 Sign In</button>'
+    +'</div>'
+    +'<div class="login-footer-note">Default: <code>warden</code> / <code>dbsm@2024</code>'
+    +'<div class="login-warn">⚠ Change password after first login.</div></div></div></div>';
+}
+</script>
+<script>
+function pgDashboard(){
+  const T=DB.getTrainees(),R=DB.getRooms(),alloc=DB.getActiveAlloc();
+  const boys=T.filter(t=>t.gender==='Boys').length,girls=T.filter(t=>t.gender==='Girls').length;
+  const bR=R.filter(r=>r.genderType==='Boys').length,gR=R.filter(r=>r.genderType==='Girls').length;
+  const totCap=R.reduce((s,r)=>s+r.capacity,0);
+  let banner='';
+  if(alloc){
+    const d=Math.max(0,Math.ceil((new Date(alloc.expiryDate)-new Date())/(864e5)));
+    const cls=d<=2?'banner-urgent':d<=5?'banner-warning':'banner-active';
+    banner='<div class="banner '+cls+'"><span class="banner-icon">✅</span>'
+      +'<div class="banner-txt"><strong>Active Allocation</strong> — Expires in <strong>'+d+' day'+(d!==1?'s':'')+'</strong></div>'
+      +'<div class="banner-acts"><button class="btn btn-pdf btn-sm" id="bPdf">📄 PDF</button><button class="btn btn-excel btn-sm" id="bXl">📊 Excel</button></div></div>';
+  } else {
+    banner='<div class="banner banner-inactive"><span class="banner-icon">⚠</span>'
+      +'<div class="banner-txt"><strong>No Active Allocation</strong> — Generate one to assign trainees.</div>'
+      +'<button class="btn btn-generate btn-sm" id="bGenBanner">Generate Now →</button></div>';
+  }
+  return'<div class="container">'
+    +'<div class="admin-page-hdr"><div><div class="admin-page-title">Admin Dashboard</div>'
+    +'<div class="admin-page-sub">Welcome back, <strong>'+APP.adminUser+'</strong> 👋</div></div>'
+    +'<button class="btn btn-generate" id="btnGen">⚡ Submit &amp; Generate Allocation</button></div>'
+    +banner
+    +'<div class="dash-stats-grid">'
+    +'<div class="dsc dc-blue" data-page="admin-trainees"><span class="dsc-icon">👥</span><div><span class="dsc-val">'+T.length+'</span><span class="dsc-lbl">Total Trainees</span><span class="dsc-sub">'+boys+' Boys · '+girls+' Girls</span></div><span class="dsc-arr">→</span></div>'
+    +'<div class="dsc dc-teal" data-page="admin-trainees"><span class="dsc-icon">🧑</span><div><span class="dsc-val">'+boys+'</span><span class="dsc-lbl">Boys</span></div><span class="dsc-arr">→</span></div>'
+    +'<div class="dsc dc-pink" data-page="admin-trainees"><span class="dsc-icon">👩</span><div><span class="dsc-val">'+girls+'</span><span class="dsc-lbl">Girls</span></div><span class="dsc-arr">→</span></div>'
+    +'<div class="dsc dc-green" data-page="admin-rooms"><span class="dsc-icon">🚪</span><div><span class="dsc-val">'+R.length+'</span><span class="dsc-lbl">Rooms</span><span class="dsc-sub">Cap: '+totCap+'</span></div><span class="dsc-arr">→</span></div>'
+    +'<div class="dsc dc-indigo" data-page="admin-rooms"><span class="dsc-icon">🏠</span><div><span class="dsc-val">'+bR+'</span><span class="dsc-lbl">Boys Rooms</span></div><span class="dsc-arr">→</span></div>'
+    +'<div class="dsc dc-purple" data-page="admin-rooms"><span class="dsc-icon">🏡</span><div><span class="dsc-val">'+gR+'</span><span class="dsc-lbl">Girls Rooms</span></div><span class="dsc-arr">→</span></div>'
+    +'</div>'
+    +'<div class="dash-sec-title">Quick Actions</div>'
+    +'<div class="qa-grid">'
+    +'<button class="qa-card" data-page="admin-trainees"><span class="qa-icon">👥</span><h3>Manage Trainees</h3><p>Add, edit, remove trainees</p></button>'
+    +'<button class="qa-card" data-page="admin-rooms"><span class="qa-icon">🚪</span><h3>Manage Rooms</h3><p>Configure rooms &amp; capacity</p></button>'
+    +'<button class="qa-card" data-page="admin-gallery"><span class="qa-icon">📷</span><h3>Gallery</h3><p>Upload &amp; manage photos</p></button>'
+    +'<button class="qa-card" data-page="admin-history"><span class="qa-icon">📋</span><h3>History</h3><p>View past allocations</p></button>'
+    +'<button class="qa-card" id="btnGenQA"><span class="qa-icon">⚡</span><h3>Generate Allocation</h3><p>Automated room assignment</p></button>'
+    +'<button class="qa-card" data-page="home"><span class="qa-icon">🏠</span><h3>View Public Page</h3><p>See the home allocation view</p></button>'
+    +'</div></div>';
+}
+
+function pgTrainees(){
+  const T=DB.getTrainees(),boys=T.filter(t=>t.gender==='Boys'),girls=T.filter(t=>t.gender==='Girls');
+  return'<div class="container"><div class="back-bar">'
+    +'<button class="btn-back" data-page="admin-dashboard">← Back to Dashboard</button>'
+    +'<nav class="breadcrumb"><span data-page="admin-dashboard">Dashboard</span><span class="bc-sep">›</span><span class="bc-cur">Trainees</span></nav></div>'
+    +'<div class="admin-page-hdr"><div><div class="admin-page-title">👥 Trainee Management</div><div class="admin-page-sub">Manage boys and girls trainee records</div></div>'
+    +'<div class="header-acts"><button class="btn btn-boys" id="btnAddBoy">+ Add Boy</button><button class="btn btn-girls" id="btnAddGirl">+ Add Girl</button></div></div>'
+    +'<div class="t-sumbar"><span>👥 Total: <strong>'+T.length+'</strong></span><span>🧑 Boys: <strong>'+boys.length+'</strong></span><span>👩 Girls: <strong>'+girls.length+'</strong></span></div>'
+    +'<div class="trainee-cols">'+buildTraineePanel(boys,'Boys')+buildTraineePanel(girls,'Girls')+'</div></div>';
+}
+
+function pgRooms(){
+  const R=DB.getRooms(),bR=R.filter(r=>r.genderType==='Boys'),gR=R.filter(r=>r.genderType==='Girls');
+  const totCap=R.reduce((s,r)=>s+r.capacity,0),bCap=bR.reduce((s,r)=>s+r.capacity,0),gCap=gR.reduce((s,r)=>s+r.capacity,0);
+  return'<div class="container"><div class="back-bar">'
+    +'<button class="btn-back" data-page="admin-dashboard">← Back to Dashboard</button>'
+    +'<nav class="breadcrumb"><span data-page="admin-dashboard">Dashboard</span><span class="bc-sep">›</span><span class="bc-cur">Rooms</span></nav></div>'
+    +'<div class="admin-page-hdr"><div><div class="admin-page-title">🚪 Room Management</div><div class="admin-page-sub">Configure rooms, capacity &amp; gender types</div></div>'
+    +'<button class="btn btn-primary" id="btnAddRoom">+ Add Room</button></div>'
+    +'<div class="room-stats-row">'
+    +'<div class="rsi"><span class="rsi-val">'+R.length+'</span><span class="rsi-lbl">Total</span></div>'
+    +'<div class="rsi rsi-boys"><span class="rsi-val">'+bR.length+'</span><span class="rsi-lbl">Boys Rooms</span></div>'
+    +'<div class="rsi rsi-girls"><span class="rsi-val">'+gR.length+'</span><span class="rsi-lbl">Girls Rooms</span></div>'
+    +'<div class="rsi"><span class="rsi-val">'+totCap+'</span><span class="rsi-lbl">Total Cap</span></div>'
+    +'<div class="rsi rsi-boys"><span class="rsi-val">'+bCap+'</span><span class="rsi-lbl">Boys Cap</span></div>'
+    +'<div class="rsi rsi-girls"><span class="rsi-val">'+gCap+'</span><span class="rsi-lbl">Girls Cap</span></div></div>'
+    +'<div class="tabs-row" id="roomTabs">'
+    +'<button class="tab-btn active" data-rtab="all">All ('+R.length+')</button>'
+    +'<button class="tab-btn" data-rtab="Boys">Boys ('+bR.length+')</button>'
+    +'<button class="tab-btn" data-rtab="Girls">Girls ('+gR.length+')</button></div>'
+    +(R.length===0?'<div class="empty-state"><div class="empty-icon">🚪</div><h2 class="empty-title">No Rooms Yet</h2><p class="empty-msg">Add rooms with the button above.</p></div>'
+      :'<div class="rooms-mgmt-grid" id="roomsMgmt">'+R.map(buildRoomCard).join('')+'</div>')
+    +'</div>';
+}
+
+function pgAdminGallery(){
+  const imgs=DB.getGallery();
+  return'<div class="container"><div class="back-bar">'
+    +'<button class="btn-back" data-page="admin-dashboard">← Back to Dashboard</button>'
+    +'<nav class="breadcrumb"><span data-page="admin-dashboard">Dashboard</span><span class="bc-sep">›</span><span class="bc-cur">Gallery Management</span></nav></div>'
+    +'<div class="admin-page-hdr"><div><div class="admin-page-title">📷 Gallery Management</div><div class="admin-page-sub">Upload and manage hostel photos</div></div></div>'
+    +'<div class="upload-area" id="uploadArea"><input type="file" id="galFileInput" accept="image/*" style="display:none"/>'
+    +'<div class="upload-icon">📷</div><div class="upload-text">Click to Upload Photo</div>'
+    +'<div class="upload-hint">JPG, PNG, GIF, WebP — max 10 MB</div></div>'
+    +(imgs.length===0?'<div class="empty-state"><div class="empty-icon">🖼</div><h2 class="empty-title">No Images Yet</h2><p class="empty-msg">Upload photos above.</p></div>'
+      :'<div class="gal-admin-grid">'+imgs.map(buildGalAdminCard).join('')+'</div>')
+    +'</div>';
+}
+
+function pgHistory(){
+  const allocs=DB.getAllocations().sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  return'<div class="container"><div class="back-bar">'
+    +'<button class="btn-back" data-page="admin-dashboard">← Back to Dashboard</button>'
+    +'<nav class="breadcrumb"><span data-page="admin-dashboard">Dashboard</span><span class="bc-sep">›</span><span class="bc-cur">History</span></nav></div>'
+    +'<div class="admin-page-hdr"><div><div class="admin-page-title">📋 Allocation History</div><div class="admin-page-sub">View all past room allocation records</div></div></div>'
+    +(allocs.length===0?'<div class="empty-state"><div class="empty-icon">📋</div><h2 class="empty-title">No History</h2><p class="empty-msg">Generate your first allocation from the dashboard.</p></div>'
+      :'<div class="hist-tbl-wrap"><table class="hist-tbl"><thead><tr>'
+      +'<th>#</th><th>Date</th><th>Expires</th><th>Days</th><th>Trainees</th><th>Rooms</th><th>Status</th><th>Actions</th>'
+      +'</tr></thead><tbody>'
+      +allocs.map((a,i)=>{
+        const active=a.isActive&&new Date()<new Date(a.expiryDate);
+        return'<tr><td>'+(i+1)+'</td>'
+          +'<td>'+new Date(a.allocationDate||a.createdAt).toLocaleDateString('en-IN')+'</td>'
+          +'<td>'+new Date(a.expiryDate).toLocaleDateString('en-IN')+'</td>'
+          +'<td>'+a.durationDays+'d</td>'
+          +'<td>'+a.totalTraineesAllocated+' (🧑'+a.boysAllocated+' 👩'+a.girlsAllocated+')</td>'
+          +'<td>'+a.totalRoomsUsed+'</td>'
+          +'<td><span class="'+(active?'badge-active':'badge-expired')+'">'+(active?'Active':'Expired')+'</span></td>'
+          +'<td><div class="hist-acts">'
+          +'<button class="btn btn-pdf btn-sm" data-hpdf="'+a.id+'">📄</button>'
+          +'<button class="btn btn-excel btn-sm" data-hxl="'+a.id+'">📊</button>'
+          +'<button class="btn btn-del btn-sm" data-hdel="'+a.id+'">🗑</button>'
+          +'</div></td></tr>';
+      }).join('')+'</tbody></table></div>')
+    +'</div>';
+}
+</script>
+<script>
+/* ===== APP CONTROLLER ===== */
+const APP={
+  currentPage:'home',isAdmin:false,adminUser:null,timerInt:null,
+  prevPage:'home', // track previous page for back button
+
+  init(){
+    document.getElementById('footerYear').textContent=new Date().getFullYear();
+    // Restore session
+    try{const s=JSON.parse(sessionStorage.getItem('dbsm_s')||'null');if(s&&s.u){this.isAdmin=true;this.adminUser=s.u}}catch{}
+    // Wire static buttons
+    document.getElementById('btnNavLogin').addEventListener('click',()=>this.go('admin-login'));
+    document.getElementById('btnLogout').addEventListener('click',()=>this.logout());
+    document.getElementById('hamburger').addEventListener('click',()=>this.toggleNav());
+    // GLOBAL data-page delegation — catches ALL [data-page] elements including nav, footer links, cards
+    document.addEventListener('click',e=>{
+      const el=e.target.closest('[data-page]');
+      if(!el)return;
+      if(el.tagName==='A')e.preventDefault();
+      const pg=el.dataset.page;
+      if(pg)this.go(pg);
+    });
+    this.updateNav();
+    const h=location.hash.replace('#','');
+    this.go(h||'home',false);
+    window.addEventListener('hashchange',()=>{const p=location.hash.replace('#','');if(p)this.go(p,false)});
+  },
+
+  go(page,updateHash=true){
+    if(page.startsWith('admin')&&page!=='admin-login'&&!this.isAdmin){page='admin-login'}
+    this.prevPage=this.currentPage;
+    this.currentPage=page;
+    if(updateHash)location.hash=page;
+    document.querySelectorAll('.nav-link').forEach(el=>el.classList.toggle('active',el.dataset.page===page));
+    this.closeNav();
+    closeAllModals();
+    this.render(page);
+  },
+
+  navigate(page){this.go(page)}, // alias
+
+  render(page){
+    if(this.timerInt){clearInterval(this.timerInt);this.timerInt=null}
+    const mc=document.getElementById('mainContent');
+    switch(page){
+      case 'home':mc.innerHTML=pgHome();this.bindHome();break;
+      case 'gallery':mc.innerHTML=pgGallery();this.bindGallery();break;
+      case 'about':mc.innerHTML=pgAbout();break;
+      case 'admin-login':mc.innerHTML=pgAdminLogin();this.bindLogin();break;
+      case 'admin-dashboard':mc.innerHTML=pgDashboard();this.bindDash();break;
+      case 'admin-trainees':mc.innerHTML=pgTrainees();this.bindTrainees();break;
+      case 'admin-rooms':mc.innerHTML=pgRooms();this.bindRooms();break;
+      case 'admin-gallery':mc.innerHTML=pgAdminGallery();this.bindAdminGallery();break;
+      case 'admin-history':mc.innerHTML=pgHistory();this.bindHistory();break;
+      default:mc.innerHTML=pgHome();this.bindHome();
+    }
+    window.scrollTo({top:0,behavior:'smooth'});
+  },
+
+  login(u,p){
+    if(DB.checkLogin(u,p)){this.isAdmin=true;this.adminUser=u;sessionStorage.setItem('dbsm_s',JSON.stringify({u}));this.updateNav();return true}
+    return false;
+  },
+
+  logout(){
+    this.isAdmin=false;this.adminUser=null;
+    sessionStorage.removeItem('dbsm_s');
+    this.updateNav();
+    this.go('home');
+    showNotif('Logged out successfully.','info');
+  },
+
+  updateNav(){
+    ['nav-sep','nav-al1','nav-al2','nav-al3','nav-al4','nav-al5','nav-user','nav-logout']
+      .forEach(id=>{const el=document.getElementById(id);if(el)el.style.display=this.isAdmin?'':'none'});
+    const li=document.getElementById('nav-login');if(li)li.style.display=this.isAdmin?'none':'';
+    if(this.isAdmin){const nb=document.getElementById('navUserBadge');if(nb)nb.textContent='👤 '+this.adminUser}
+  },
+
+  toggleNav(){
+    document.getElementById('navLinks').classList.toggle('open');
+    document.getElementById('hamburger').classList.toggle('open');
+  },
+  closeNav(){
+    document.getElementById('navLinks').classList.remove('open');
+    document.getElementById('hamburger').classList.remove('open');
+  },
+
+  /* ---- Bindings ---- */
+  bindHome(){
+    const alloc=DB.getActiveAlloc();if(!alloc)return;
+    const exp=new Date(alloc.expiryDate).getTime();
+    const tick=()=>{
+      const d=exp-Date.now();if(d<=0){['t_d','t_h','t_m','t_s'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent='00'});return}
+      const sv=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=String(v).padStart(2,'0')};
+      sv('t_d',Math.floor(d/(864e5)));sv('t_h',Math.floor(d%(864e5)/(36e5)));
+      sv('t_m',Math.floor(d%(36e5)/6e4));sv('t_s',Math.floor(d%(6e4)/1e3));
+    };
+    tick();this.timerInt=setInterval(tick,1000);
+    document.getElementById('btnDlPdf')?.addEventListener('click',()=>downloadPDF());
+    document.getElementById('btnDlXl')?.addEventListener('click',()=>downloadExcel());
+    document.getElementById('allocTabs')?.addEventListener('click',e=>{
+      const btn=e.target.closest('.tab-btn');if(!btn)return;
+      document.querySelectorAll('#allocTabs .tab-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
+      const f=btn.dataset.tab,a=DB.getActiveAlloc();if(!a)return;
+      const fl=f==='all'?a.allocations:a.allocations.filter(x=>x.genderType===f);
+      const g=document.getElementById('roomsGrid');if(g)g.innerHTML=renderRoomCards(fl);
+    });
+  },
+
+  bindGallery(){
+    document.getElementById('galFilterRow')?.addEventListener('click',e=>{
+      const btn=e.target.closest('.gf-btn');if(!btn)return;
+      document.querySelectorAll('.gf-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
+      const cat=btn.dataset.cat,imgs=DB.getGallery();
+      const g=document.getElementById('galGrid');if(g)g.innerHTML=buildGalCards(imgs,cat);
+    });
+    document.getElementById('mainContent').addEventListener('click',e=>{
+      const card=e.target.closest('.gal-card');if(!card)return;
+      const cat=document.querySelector('.gf-btn.active')?.dataset.cat||'all';
+      const imgs=DB.getGallery();const list=cat==='all'?imgs:imgs.filter(i=>i.category===cat);
+      openLightbox(list,parseInt(card.dataset.galIdx)||0);
+    });
+  },
+
+  bindLogin(){
+    const btn=document.getElementById('btnLoginSubmit');if(!btn)return;
+    const doLogin=()=>{
+      const u=document.getElementById('loginUser')?.value.trim()||'';
+      const p=document.getElementById('loginPass')?.value||'';
+      const al=document.getElementById('loginAlert');
+      if(!u||!p){al.style.display='flex';al.textContent='⚠ Enter both username and password.';return}
+      btn.disabled=true;btn.innerHTML='<span class="spinner"></span> Signing in...';
+      setTimeout(()=>{
+        if(this.login(u,p)){showNotif('Welcome back!','success');this.go('admin-dashboard')}
+        else{al.style.display='flex';al.textContent='⚠ Invalid credentials.';btn.disabled=false;btn.innerHTML='🔓 Sign In'}
+      },400);
+    };
+    btn.addEventListener('click',doLogin);
+    document.getElementById('loginPass')?.addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+    document.getElementById('loginUser')?.addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+    document.getElementById('passToggle')?.addEventListener('click',function(){
+      const inp=document.getElementById('loginPass');if(!inp)return;
+      inp.type=inp.type==='password'?'text':'password';this.textContent=inp.type==='password'?'👁':'🙈';
+    });
+    setTimeout(()=>document.getElementById('loginUser')?.focus(),100);
+  },
+
+  bindDash(){
+    document.getElementById('btnGen')?.addEventListener('click',openAllocModal);
+    document.getElementById('btnGenQA')?.addEventListener('click',openAllocModal);
+    document.getElementById('bGenBanner')?.addEventListener('click',openAllocModal);
+    document.getElementById('bPdf')?.addEventListener('click',()=>downloadPDF());
+    document.getElementById('bXl')?.addEventListener('click',()=>downloadExcel());
+  },
+
+  bindTrainees(){
+    document.getElementById('btnAddBoy')?.addEventListener('click',()=>doAddTrainee('Boys'));
+    document.getElementById('btnAddGirl')?.addEventListener('click',()=>doAddTrainee('Girls'));
+    document.getElementById('mainContent').addEventListener('click',e=>{
+      const eb=e.target.closest('[data-edit-trainee]'),db=e.target.closest('[data-del-trainee]');
+      if(eb)doEditTrainee(eb.dataset.editTrainee);
+      if(db)showConfirm('Delete Trainee','Delete "'+db.dataset.delName+'"? Cannot be undone.','Delete',()=>{DB.deleteTrainee(db.dataset.delTrainee);showNotif('Deleted.','success');this.go('admin-trainees')});
+    });
+  },
+
+  bindRooms(){
+    document.getElementById('btnAddRoom')?.addEventListener('click',doAddRoom);
+    document.getElementById('roomTabs')?.addEventListener('click',e=>{
+      const btn=e.target.closest('.tab-btn');if(!btn||!btn.dataset.rtab)return;
+      document.querySelectorAll('#roomTabs .tab-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
+      const f=btn.dataset.rtab,R=DB.getRooms();const fl=f==='all'?R:R.filter(r=>r.genderType===f);
+      const g=document.getElementById('roomsMgmt');if(g)g.innerHTML=fl.map(buildRoomCard).join('');
+    });
+    document.getElementById('mainContent').addEventListener('click',e=>{
+      const eb=e.target.closest('[data-edit-room]'),db=e.target.closest('[data-del-room]');
+      if(eb)doEditRoom(eb.dataset.editRoom);
+      if(db)showConfirm('Delete Room','Delete Room '+db.dataset.delRnum+'? Cannot be undone.','Delete',()=>{DB.deleteRoom(db.dataset.delRoom);showNotif('Room deleted.','success');this.go('admin-rooms')});
+    });
+  },
+
+  bindAdminGallery(){
+    const area=document.getElementById('uploadArea'),inp=document.getElementById('galFileInput');
+    if(area)area.addEventListener('click',()=>inp?.click());
+    if(inp)inp.addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(f.size>10485760){showNotif('Max 10MB.','error');return}openGalleryUpload(f);e.target.value=''});
+    document.getElementById('mainContent').addEventListener('click',e=>{
+      const eg=e.target.closest('[data-edit-gal]'),dg=e.target.closest('[data-del-gal]');
+      if(eg)doEditGallery(eg.dataset.editGal);
+      if(dg){const img=DB.getGallery().find(g=>g.id===dg.dataset.delGal);showConfirm('Delete Image','Delete "'+(img?img.title:'image')+'"?','Delete',()=>{DB.deleteGalleryItem(dg.dataset.delGal);showNotif('Image deleted.','success');this.go('admin-gallery')})}
+    });
+  },
+
+  bindHistory(){
+    document.getElementById('mainContent').addEventListener('click',e=>{
+      const hp=e.target.closest('[data-hpdf]'),hx=e.target.closest('[data-hxl]'),hd=e.target.closest('[data-hdel]');
+      if(hp)downloadPDF(hp.dataset.hpdf);
+      if(hx)downloadExcel(hx.dataset.hxl);
+      if(hd)showConfirm('Delete Record','Delete this allocation record?','Delete',()=>{DB.deleteAlloc(hd.dataset.hdel);showNotif('Deleted.','success');this.go('admin-history')});
+    });
+  }
+};
+
+window.addEventListener('DOMContentLoaded',()=>APP.init());
+</script>
+</body>
+</html>
